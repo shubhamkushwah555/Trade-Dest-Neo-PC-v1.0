@@ -12,6 +12,7 @@ export interface KotakCredentials {
 }
 
 interface KotakSession {
+  consumerToken: string;
   tradingToken: string;
   tradingSid: string;
   baseUrl: string;
@@ -214,6 +215,7 @@ export async function loginKotak(
     }
 
     activeSession = {
+      consumerToken: creds.token,
       tradingToken,
       tradingSid,
       baseUrl: rawBaseUrl.replace(/\/+$/, ""),
@@ -270,7 +272,7 @@ export async function fetchKotakQuotes(
   const safeSyms = neoSymbols
     .slice(0, 50)
     .map((s) => s.trim())
-    .filter((s) => /^[a-z0-9_|&.-]+$/i.test(s));
+    .filter((s) => /^[a-z0-9_|&.\s-]+$/i.test(s));
   if (!safeSyms.length) return { ok: false, quotes: [], error: "No valid symbols" };
 
   const query = safeSyms.map((s) => encodeURIComponent(s)).join(",");
@@ -285,8 +287,7 @@ export async function fetchKotakQuotes(
     const res = await fetch(url, {
       method: "GET",
       headers: {
-        Auth: activeSession.tradingToken,
-        Sid: activeSession.tradingSid,
+        Authorization: activeSession.consumerToken,
         Accept: "application/json",
         "neo-fin-key": NEO_FIN_KEY,
       },
@@ -294,12 +295,13 @@ export async function fetchKotakQuotes(
       signal: ctrl.signal,
     });
     if (res.status === 401 || res.status === 403) {
-      lastError = "Kotak session expired; please sign in again";
-      activeSession = null;
+      // Keep the authenticated trading session alive; only surface the quote-feed status.
+      lastError = `Kotak quotes access rejected (HTTP ${res.status}); session remains connected`;
       return { ok: false, quotes: [], error: lastError };
     }
     if (!res.ok) {
-      return { ok: false, quotes: [], error: `Kotak quotes HTTP ${res.status}` };
+      lastError = `Kotak quotes HTTP ${res.status}`;
+      return { ok: false, quotes: [], error: lastError };
     }
     const data = await res.json();
     const list = Array.isArray(data)
@@ -317,6 +319,126 @@ export async function fetchKotakQuotes(
         : "Kotak quotes fetch failed";
     lastError = msg;
     return { ok: false, quotes: [], error: msg };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export interface ParsedKotakQuote {
+  neoSymbol: string;
+  ltp: number;
+  prevClose: number | null;
+  open: number | null;
+  high: number | null;
+  low: number | null;
+  volume: number;
+}
+
+function toNum(v: unknown): number | null {
+  if (typeof v === "number" && Number.isFinite(v)) return v;
+  if (typeof v === "string" && v.trim() !== "") {
+    const n = Number(v.replace(/,/g, ""));
+    if (Number.isFinite(n)) return n;
+  }
+  return null;
+}
+
+export function parseKotakQuoteRow(q: Record<string, unknown>): ParsedKotakQuote | null {
+  const neoSymbol = String(q.display_symbol ?? q.symbol ?? q.exchange_token ?? "").trim();
+  const ltp = toNum(q.ltp ?? q.last_traded_price ?? q.lastPrice);
+  if (!neoSymbol || ltp === null || ltp <= 0) return null;
+  const ohlc =
+    q.ohlc && typeof q.ohlc === "object" && !Array.isArray(q.ohlc)
+      ? (q.ohlc as Record<string, unknown>)
+      : {};
+  const prevClose = toNum(q.prev_close ?? q.previous_close ?? ohlc.close ?? q.close);
+  const open = toNum(ohlc.open ?? q.open);
+  const high = toNum(ohlc.high ?? q.high);
+  const low = toNum(ohlc.low ?? q.low);
+  const volume = Math.max(0, toNum(q.last_volume ?? q.volume ?? q.v) ?? 0);
+  return { neoSymbol, ltp, prevClose, open, high, low, volume };
+}
+
+/**
+ * Fetches recent historical intraday candles (at least 2 trading days) from Kotak Neo
+ * if the connected account/endpoint supports historical data. Gracefully returns empty
+ * on unsupported accounts without dropping the active session.
+ */
+export async function fetchKotakHistorical(
+  exchange: string,
+  neoSymbol: string,
+  intervalMin: number,
+  fromDate: string,
+  toDate: string,
+): Promise<Array<{ ts: number; o: number; h: number; l: number; c: number; v: number }>> {
+  if (!activeSession) return [];
+  const safeSym = `${exchange}|${neoSymbol}`.trim();
+  if (!/^[a-z0-9_|&.\s-]+$/i.test(safeSym)) return [];
+
+  const interval = [1, 3, 5, 15].includes(intervalMin) ? `${intervalMin}m` : "5m";
+  const url =
+    `${activeSession.baseUrl}/script-details/1.0/charts/historical` +
+    `?neosymbol=${encodeURIComponent(safeSym)}` +
+    `&interval=${encodeURIComponent(interval)}` +
+    `&from=${encodeURIComponent(fromDate)}` +
+    `&to=${encodeURIComponent(toDate)}`;
+  if (!isAllowedKotakHost(url)) return [];
+
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
+  try {
+    const res = await fetch(url, {
+      method: "GET",
+      headers: {
+        Authorization: activeSession.consumerToken,
+        Auth: activeSession.tradingToken,
+        Sid: activeSession.tradingSid,
+        Accept: "application/json",
+        "neo-fin-key": NEO_FIN_KEY,
+      },
+      redirect: "error",
+      signal: ctrl.signal,
+    });
+    if (!res.ok) return [];
+    const json = await res.json();
+    const raw =
+      Array.isArray(json)
+        ? json
+        : Array.isArray((json as { data?: unknown })?.data)
+          ? (json as { data: unknown[] }).data
+          : Array.isArray((json as { candles?: unknown })?.candles)
+            ? (json as { candles: unknown[] }).candles
+            : [];
+    const out: Array<{ ts: number; o: number; h: number; l: number; c: number; v: number }> = [];
+    for (const row of raw) {
+      if (Array.isArray(row) && row.length >= 5) {
+        const rawTs = typeof row[0] === "number" ? row[0] : Date.parse(String(row[0]));
+        const ts = rawTs > 1e12 ? rawTs : rawTs * 1000;
+        const o = toNum(row[1]);
+        const h = toNum(row[2]);
+        const l = toNum(row[3]);
+        const c = toNum(row[4]);
+        const v = Math.max(0, toNum(row[5]) ?? 0);
+        if (Number.isFinite(ts) && o !== null && h !== null && l !== null && c !== null && c > 0) {
+          out.push({ ts, o, h, l, c, v });
+        }
+      } else if (row && typeof row === "object") {
+        const r = row as Record<string, unknown>;
+        const rawTs = typeof r.ts === "number" ? r.ts : Date.parse(String(r.time ?? r.timestamp ?? r.ts ?? ""));
+        const ts = rawTs > 1e12 ? rawTs : rawTs * 1000;
+        const o = toNum(r.o ?? r.open);
+        const h = toNum(r.h ?? r.high);
+        const l = toNum(r.l ?? r.low);
+        const c = toNum(r.c ?? r.close);
+        const v = Math.max(0, toNum(r.v ?? r.volume) ?? 0);
+        if (Number.isFinite(ts) && o !== null && h !== null && l !== null && c !== null && c > 0) {
+          out.push({ ts, o, h, l, c, v });
+        }
+      }
+    }
+    return out;
+  } catch {
+    return [];
   } finally {
     clearTimeout(timer);
   }

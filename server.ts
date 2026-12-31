@@ -17,20 +17,21 @@ import {
   vwap,
   type Params,
 } from "./src/engine.ts";
+import {
+  clearBrokerProfile,
+  getBrokerProfilePublic,
+  loadBrokerSecret,
+  saveBrokerProfile,
+} from "./src/broker_profile.ts";
 import { fetchAllIndices, fetchCashFlow } from "./src/external_feed.ts";
 import {
-  clearUpstreamSession,
-  fetchUpstreamSnapshot,
-  getUpstreamStatus,
-  setUpstreamPassword,
-  validateServerUrl,
-} from "./src/feed_source.ts";
-import {
   disconnectKotak,
+  fetchKotakHistorical,
   fetchKotakQuotes,
   getKotakStatus,
   isKotakConnected,
   loginKotak,
+  parseKotakQuoteRow,
   validateCredentials,
 } from "./src/kotak_broker.ts";
 import * as nativeApi from "./src/native_api.ts";
@@ -78,7 +79,7 @@ function isHttps(req: Request): boolean {
 
 function isLocalRequest(req: Request): boolean {
   const host = String(req.headers.host ?? "").toLowerCase().split(":")[0];
-  return host === "localhost" || host === "127.0.0.1";
+  return host === "localhost" || host === "127.0.0.1" || host === "::1" || host === "[::1]";
 }
 
 function isAuthenticated(req: Request): boolean {
@@ -104,13 +105,20 @@ function isSameOrigin(req: Request): boolean {
   }
 }
 
+let backfillStatus = {
+  running: false,
+  lastRun: null as number | null,
+  barsSaved: 0,
+  message: "Waiting for broker session",
+};
+
 function feedMeta() {
-  const cfg = store.feedConfig();
   return {
-    mode: cfg.mode,
-    serverUrl: cfg.serverUrl,
+    mode: "BROKER_API" as const,
     kotak: getKotakStatus(),
-    upstream: getUpstreamStatus(),
+    profile: getBrokerProfilePublic(),
+    retention: store.retentionInfo(),
+    backfill: { ...backfillStatus },
   };
 }
 
@@ -306,31 +314,14 @@ app.post("/api/logout", (req: Request, res: Response) => {
   res.json({ ok: true });
 });
 
-async function buildDualModeSnapshot(selectedDate: string | null) {
-  const cfg = store.feedConfig();
-  if (cfg.mode === "COMMON_SERVER" && cfg.serverUrl) {
-    const upstream = await fetchUpstreamSnapshot(cfg.serverUrl, selectedDate);
-    if (upstream.ok && upstream.snapshot) {
-      workerStatus.mode = "SERVER";
-      workerStatus.status = `Connected to Common Server (${cfg.serverUrl})`;
-      workerStatus.last_cycle = nowMs();
-      return {
-        ...upstream.snapshot,
-        feed_config: feedMeta(),
-      };
-    }
-    workerStatus.mode = "SERVER_OFFLINE";
-    workerStatus.status = upstream.error ?? "Common Server unreachable";
-  } else if (isKotakConnected()) {
+async function buildSnapshot(selectedDate: string | null) {
+  if (isKotakConnected()) {
     workerStatus.mode = "KOTAK";
     const ks = getKotakStatus();
     workerStatus.status = `Kotak Neo connected (${ks.uccMasked ?? "session"})`;
   } else {
     workerStatus.mode = "OFFLINE";
-    workerStatus.status =
-      cfg.mode === "COMMON_SERVER"
-        ? "Common Server URL not configured"
-        : "Offline; connect Kotak Neo API or switch to Server mode";
+    workerStatus.status = "Offline; connect Kotak Neo API";
   }
   return {
     ...nativeApi.snapshot(workerStatus, selectedDate),
@@ -339,7 +330,7 @@ async function buildDualModeSnapshot(selectedDate: string | null) {
 }
 
 app.get("/api/native/snapshot", async (_req: Request, res: Response) => {
-  res.json(await buildDualModeSnapshot(null));
+  res.json(await buildSnapshot(null));
 });
 
 app.get("/api/web/demo", (_req: Request, res: Response) => {
@@ -355,84 +346,7 @@ app.get("/api/web/snapshot", async (req: Request, res: Response) => {
     res.status(400).json({ error: "Invalid date" });
     return;
   }
-  res.json(await buildDualModeSnapshot(selected));
-});
-
-app.get("/api/web/feed-mode", (_req: Request, res: Response) => {
-  res.json(feedMeta());
-});
-
-app.post("/api/web/feed-mode", async (req: Request, res: Response) => {
-  try {
-    const body = req.body;
-    if (!body || typeof body !== "object" || Array.isArray(body)) {
-      throw new Error("Invalid feed configuration");
-    }
-    const obj = body as Record<string, unknown>;
-    const rawMode = typeof obj.mode === "string" ? obj.mode.trim().toUpperCase() : "";
-    if (rawMode && rawMode !== "BROKER_API" && rawMode !== "COMMON_SERVER") {
-      throw new Error("Mode must be BROKER_API or COMMON_SERVER");
-    }
-    let serverUrl = store.feedConfig().serverUrl;
-    if (typeof obj.serverUrl === "string") {
-      serverUrl = validateServerUrl(obj.serverUrl);
-    }
-    if (typeof obj.serverPassword === "string" && obj.serverPassword.length > 0) {
-      setUpstreamPassword(obj.serverPassword);
-    } else if (obj.clearPassword === true) {
-      setUpstreamPassword("");
-    }
-    const nextMode =
-      rawMode === "COMMON_SERVER" || rawMode === "BROKER_API"
-        ? rawMode
-        : store.feedConfig().mode;
-    store.saveFeedConfig({ mode: nextMode, serverUrl });
-
-    if (nextMode === "COMMON_SERVER") {
-      clearUpstreamSession();
-      if (serverUrl) {
-        const check = await fetchUpstreamSnapshot(serverUrl, null);
-        if (!check.ok) {
-          workerStatus.mode = "SERVER_OFFLINE";
-          workerStatus.status = check.error ?? "Common Server unreachable";
-          res.json({
-            ok: false,
-            message: check.error ?? "Saved Server mode, but upstream server is unreachable right now",
-            feed_config: feedMeta(),
-          });
-          return;
-        }
-        workerStatus.mode = "SERVER";
-        workerStatus.status = `Connected to Common Server (${serverUrl})`;
-        res.json({
-          ok: true,
-          message: "Switched to Common Server live feed",
-          feed_config: feedMeta(),
-        });
-        return;
-      }
-      workerStatus.mode = "SERVER_OFFLINE";
-      workerStatus.status = "Common Server URL not configured";
-      res.json({
-        ok: true,
-        message: "Server mode enabled. Add your server URL when ready.",
-        feed_config: feedMeta(),
-      });
-      return;
-    }
-
-    workerStatus.mode = isKotakConnected() ? "KOTAK" : "OFFLINE";
-    workerStatus.status = isKotakConnected()
-      ? `Kotak Neo connected (${getKotakStatus().uccMasked ?? "session"})`
-      : "Offline; connect Kotak Neo API";
-    res.json({
-      ok: true,
-      message: "Switched to Direct Broker API mode (Kotak Neo)",
-      feed_config: feedMeta(),
-    });
-  } catch (e) {
-    res.status(400).json({ error: (e as Error).message.slice(0, 150) });
-  }
+  res.json(await buildSnapshot(selected));
 });
 
 app.get("/api/web/history", (_req: Request, res: Response) => {
@@ -571,6 +485,15 @@ app.post("/api/web/preferences", (req: Request, res: Response) => {
   }
 });
 
+app.get("/api/web/broker/profile", (_req: Request, res: Response) => {
+  res.json(getBrokerProfilePublic());
+});
+
+app.post("/api/web/broker/clear-profile", (_req: Request, res: Response) => {
+  clearBrokerProfile();
+  res.json({ ok: true, message: "Saved API Key, UCC & Mobile cleared", feed_config: feedMeta() });
+});
+
 app.post("/api/web/broker", async (req: Request, res: Response) => {
   if (!isLocalRequest(req) && !isHttps(req)) {
     res.status(403).json({
@@ -579,7 +502,20 @@ app.post("/api/web/broker", async (req: Request, res: Response) => {
     return;
   }
   try {
-    const creds = validateCredentials(req.body);
+    const raw = (req.body && typeof req.body === "object" ? req.body : {}) as Record<string, unknown>;
+    const saved = loadBrokerSecret();
+    const tokenInput = typeof raw.token === "string" && raw.token.trim() ? raw.token.trim() : saved?.token ?? "";
+    const uccInput = typeof raw.ucc === "string" && raw.ucc.trim() ? raw.ucc.trim() : saved?.ucc ?? "";
+    const mobileInput = typeof raw.mobile === "string" && raw.mobile.trim() ? raw.mobile.trim() : saved?.mobile ?? "";
+    const remember = raw.remember !== false;
+
+    const creds = validateCredentials({
+      token: tokenInput,
+      ucc: uccInput,
+      mobile: mobileInput,
+      totp: raw.totp,
+      mpin: raw.mpin,
+    });
     const result = await loginKotak(creds);
     if (!result.ok) {
       res.status(502).json({
@@ -588,10 +524,14 @@ app.post("/api/web/broker", async (req: Request, res: Response) => {
       });
       return;
     }
-    store.saveFeedConfig({ mode: "BROKER_API" });
+    if (remember) {
+      saveBrokerProfile({ token: creds.token, ucc: creds.ucc, mobile: creds.mobile });
+    }
     workerStatus.mode = "KOTAK";
     workerStatus.status = `Kotak Neo connected (${result.status.uccMasked ?? "session"})`;
     workerStatus.last_cycle = nowMs();
+    void pollBrokerIfConnected().catch(() => undefined);
+    void runHistoricalBackfill(2).catch(() => undefined);
     res.json({
       ok: true,
       message: result.message,
@@ -604,11 +544,45 @@ app.post("/api/web/broker", async (req: Request, res: Response) => {
 
 app.post("/api/web/broker/disconnect", (_req: Request, res: Response) => {
   disconnectKotak();
-  if (store.feedConfig().mode === "BROKER_API") {
-    workerStatus.mode = "OFFLINE";
-    workerStatus.status = "Kotak session disconnected";
-  }
+  workerStatus.mode = "OFFLINE";
+  workerStatus.status = "Kotak session disconnected";
   res.json({ ok: true, feed_config: feedMeta() });
+});
+
+app.post("/api/web/backfill-history", async (_req: Request, res: Response) => {
+  if (!isKotakConnected()) {
+    res.status(400).json({ error: "Connect Kotak Neo API first to backfill historical data." });
+    return;
+  }
+  const summary = await runHistoricalBackfill(2);
+  res.json({ ok: true, ...summary, feed_config: feedMeta() });
+});
+
+app.post("/api/web/paper/qty", (req: Request, res: Response) => {
+  const id = Number(req.body?.id);
+  const qty = Number(req.body?.quantity);
+  const updated = store.updatePaperQty(id, qty);
+  if (!updated) {
+    res.status(400).json({ error: "Invalid trade ID or quantity (1–100000)" });
+    return;
+  }
+  res.json({ ok: true, paper: updated });
+});
+
+app.post("/api/web/paper/delete", (req: Request, res: Response) => {
+  const id = Number(req.body?.id);
+  res.json({ ok: store.deletePaper(id) });
+});
+
+app.post("/api/web/alert/delete", (req: Request, res: Response) => {
+  const symbol = typeof req.body?.symbol === "string" ? req.body.symbol : "";
+  const ts = Number(req.body?.ts);
+  res.json({ ok: store.deleteAlert(symbol, ts) });
+});
+
+app.post("/api/web/alerts/clear", (_req: Request, res: Response) => {
+  store.clearAlerts();
+  res.json({ ok: true });
 });
 
 app.post("/api/native/watch", (req: Request, res: Response) => {
@@ -693,25 +667,115 @@ app.get("/{*splat}", (_req: Request, res: Response) => {
   res.sendFile(path.join(PUBLIC_DIR, "index.html"));
 });
 
+function lastTradingDays(minTradingDays: number): [string, string] {
+  const nowIst = new Date(nowMs() + 5.5 * 3600 * 1000);
+  const toDate = nowIst.toISOString().slice(0, 10);
+  let tradingCount = 0;
+  const cursor = new Date(nowIst.getTime());
+  while (tradingCount < minTradingDays) {
+    cursor.setUTCDate(cursor.getUTCDate() - 1);
+    const wd = cursor.getUTCDay();
+    if (wd !== 0 && wd !== 6) tradingCount++;
+  }
+  const fromDate = cursor.toISOString().slice(0, 10);
+  return [fromDate, toDate];
+}
+
+async function runHistoricalBackfill(minTradingDays = 2): Promise<{ barsSaved: number; message: string }> {
+  if (backfillStatus.running) {
+    return { barsSaved: 0, message: "Historical backfill already running" };
+  }
+  if (!isKotakConnected()) {
+    return { barsSaved: 0, message: "Kotak not connected" };
+  }
+  backfillStatus = {
+    running: true,
+    lastRun: backfillStatus.lastRun,
+    barsSaved: 0,
+    message: `Fetching last ${minTradingDays} trading days in background…`,
+  };
+  let saved = 0;
+  try {
+    const s = store.settings();
+    const cat = store.allCatalog(s);
+    const tf = s.params.timeframe;
+    const [fromDate, toDate] = lastTradingDays(minTradingDays);
+    const targets = s.watch.slice(0, 30).map((id) => cat[id]).filter(Boolean);
+    for (const item of targets) {
+      if (!isKotakConnected()) break;
+      const bars = await fetchKotakHistorical(item.exchange, item.neo, tf, fromDate, toDate);
+      if (bars.length) {
+        saved += store.put(item.id, "kotak", tf, bars, nowMs());
+      }
+      await new Promise((r) => setTimeout(r, 120));
+    }
+    store.pruneOlderThan30Days();
+    const msg =
+      saved > 0
+        ? `Saved ${saved} historical candles (${fromDate} to ${toDate})`
+        : `Historical endpoint returned 0 bars for ${fromDate}–${toDate}; live data will keep saving up to 30 days`;
+    backfillStatus = { running: false, lastRun: nowMs(), barsSaved: saved, message: msg };
+    return { barsSaved: saved, message: msg };
+  } catch {
+    const msg = "Historical backfill skipped; live data continues saving";
+    backfillStatus = { running: false, lastRun: nowMs(), barsSaved: saved, message: msg };
+    return { barsSaved: saved, message: msg };
+  }
+}
+
 let brokerPolling = false;
 async function pollBrokerIfConnected(): Promise<void> {
-  if (brokerPolling || store.feedConfig().mode !== "BROKER_API" || !isKotakConnected()) {
+  if (brokerPolling || !isKotakConnected()) {
     return;
   }
   brokerPolling = true;
   try {
     const s = store.settings();
     const cat = store.allCatalog(s);
-    const neoSyms = s.watch
-      .slice(0, 25)
-      .map((id) => cat[id])
-      .filter(Boolean)
-      .map((item) => `${item.exchange}|${item.neo}`);
+    const tf = s.params.timeframe;
+    const today = day(nowMs());
+    const watchItems = s.watch.slice(0, 50).map((id) => cat[id]).filter(Boolean);
+    const neoSyms = watchItems.map((item) => `${item.exchange}|${item.neo}`);
+    const byNeo = new Map(watchItems.map((item) => [item.neo.toUpperCase(), item.id]));
     const res = await fetchKotakQuotes(neoSyms);
     if (res.ok) {
-      workerStatus.completed = res.quotes.length;
+      const tsNow = nowMs();
+      const bucketMs = tf * 60000;
+      const bucketTs = Math.floor(tsNow / bucketMs) * bucketMs;
+      let stored = 0;
+      for (const rawQ of res.quotes) {
+        const parsed = parseKotakQuoteRow(rawQ);
+        if (!parsed) continue;
+        const id = byNeo.get(parsed.neoSymbol.toUpperCase()) ?? byNeo.get(`${parsed.neoSymbol.toUpperCase()}-EQ`);
+        if (!id) continue;
+        store.putQuote(today, id, {
+          price: parsed.ltp,
+          prev_close: parsed.prevClose ?? undefined,
+          ts: tsNow,
+        });
+        // Also accumulate intraday candle bar into 30-day rolling store
+        store.put(
+          id,
+          "kotak",
+          tf,
+          [
+            {
+              ts: bucketTs,
+              o: parsed.open ?? parsed.ltp,
+              h: parsed.high ?? parsed.ltp,
+              l: parsed.low ?? parsed.ltp,
+              c: parsed.ltp,
+              v: parsed.volume,
+            },
+          ],
+          tsNow,
+        );
+        stored++;
+      }
+      workerStatus.completed = stored || res.quotes.length;
       workerStatus.total = neoSyms.length;
-      workerStatus.last_cycle = nowMs();
+      workerStatus.last_cycle = tsNow;
+      store.pruneOlderThan30Days();
     } else if (!isKotakConnected()) {
       workerStatus.mode = "OFFLINE";
       workerStatus.status = res.error ?? "Kotak session expired";
@@ -733,4 +797,8 @@ app.listen(PORT, HOST, () => {
   setInterval(() => {
     void pollBrokerIfConnected().catch(() => undefined);
   }, 60 * 1000).unref();
+  // Daily 30-day retention auto-cleanup
+  setInterval(() => {
+    store.pruneOlderThan30Days();
+  }, 6 * 60 * 60 * 1000).unref();
 });

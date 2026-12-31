@@ -176,22 +176,16 @@ export interface ExternalRecord {
   >;
 }
 
-export type FeedMode = "BROKER_API" | "COMMON_SERVER";
+export type FeedMode = "BROKER_API";
 
 export interface FeedConfig {
   mode: FeedMode;
-  serverUrl: string;
 }
 
 const DATA_DIR = path.resolve(
   process.env.TRADEDESK_DATA_DIR?.trim() || path.join(__dirname, "..", "data"),
 );
 const STATE_FILE = path.resolve(DATA_DIR, "state.json");
-
-function defaultFeedMode(): FeedMode {
-  const raw = String(process.env.FEED_MODE ?? "BROKER_API").trim().toUpperCase();
-  return raw === "COMMON_SERVER" ? "COMMON_SERVER" : "BROKER_API";
-}
 
 // In-memory tables (persisted to data/state.json without any broker secrets/passwords)
 let currentSettings: Settings = {
@@ -201,8 +195,7 @@ let currentSettings: Settings = {
 };
 let currentPrefs: WebPreferences = { ...WEB_DEFAULTS };
 let currentFeedConfig: FeedConfig = {
-  mode: defaultFeedMode(),
-  serverUrl: String(process.env.TRADEDESK_SERVER_URL ?? "").trim(),
+  mode: "BROKER_API",
 };
 let persistTimer: NodeJS.Timeout | null = null;
 
@@ -225,16 +218,120 @@ let nextLeaderId = 1;
 let nextLeaderEventId = 1;
 const backups: Array<{ filename: string; createdAt: number; payload: string }> = [];
 
+const MAX_RETENTION_DAYS = 30;
+
+function cutoffDateIso(refMs = nowMs()): string {
+  const d = new Date(refMs + 5.5 * 3600 * 1000);
+  d.setUTCDate(d.getUTCDate() - (MAX_RETENTION_DAYS - 1));
+  return d.toISOString().slice(0, 10);
+}
+
+export function pruneOlderThan30Days(refMs = nowMs()): number {
+  const cutoff = cutoffDateIso(refMs);
+  let removed = 0;
+
+  for (const [k, r] of candleMap.entries()) {
+    if (r.day < cutoff) {
+      candleMap.delete(k);
+      removed++;
+    }
+  }
+  for (const k of fetchedMap.keys()) {
+    const parts = k.split("|");
+    const d = parts[parts.length - 1];
+    if (/^\d{4}-\d{2}-\d{2}$/.test(d) && d < cutoff) {
+      fetchedMap.delete(k);
+      removed++;
+    }
+  }
+  for (const k of quoteMap.keys()) {
+    const d = k.split("|")[0];
+    if (/^\d{4}-\d{2}-\d{2}$/.test(d) && d < cutoff) {
+      quoteMap.delete(k);
+      removed++;
+    }
+  }
+  for (const [k, v] of externalMap.entries()) {
+    if (v.date < cutoff) {
+      externalMap.delete(k);
+      removed++;
+    }
+  }
+  for (let i = alertsList.length - 1; i >= 0; i--) {
+    if (alertsList[i].day < cutoff) {
+      alertsList.splice(i, 1);
+      removed++;
+    }
+  }
+  for (let i = papersList.length - 1; i >= 0; i--) {
+    if (papersList[i].day < cutoff && papersList[i].exit_reason) {
+      papersList.splice(i, 1);
+      removed++;
+    }
+  }
+  for (let i = leaderRuns.length - 1; i >= 0; i--) {
+    if (leaderRuns[i].day < cutoff) {
+      leaderRuns.splice(i, 1);
+      removed++;
+    }
+  }
+  for (let i = leaderEvents.length - 1; i >= 0; i--) {
+    if (leaderEvents[i].day < cutoff) {
+      leaderEvents.splice(i, 1);
+      removed++;
+    }
+  }
+  if (removed > 0) schedulePersist();
+  return removed;
+}
+
+export function retentionInfo() {
+  const days = new Set<string>();
+  for (const r of candleMap.values()) days.add(r.day);
+  for (const k of quoteMap.keys()) {
+    const d = k.split("|")[0];
+    if (/^\d{4}-\d{2}-\d{2}$/.test(d)) days.add(d);
+  }
+  const sorted = [...days].sort();
+  return {
+    maxDays: MAX_RETENTION_DAYS,
+    daysSaved: sorted.length,
+    earliestDate: sorted[0] ?? null,
+    latestDate: sorted[sorted.length - 1] ?? null,
+    candleCount: candleMap.size,
+    quoteCount: quoteMap.size,
+    cutoffDate: cutoffDateIso(),
+  };
+}
+
 function writeStateFile(): void {
   try {
     if (!STATE_FILE.startsWith(DATA_DIR + path.sep)) return;
     fs.mkdirSync(DATA_DIR, { recursive: true });
     const tmpFile = path.resolve(DATA_DIR, "state.json.tmp");
     if (!tmpFile.startsWith(DATA_DIR + path.sep)) return;
+    const cutoff = cutoffDateIso();
+    const compactCandles: Array<[string, string, number, number, number, number, number, number, number]> = [];
+    for (const r of candleMap.values()) {
+      if (r.day >= cutoff) {
+        compactCandles.push([r.symbol, r.source, r.tf, r.ts, r.o, r.h, r.l, r.c, r.v]);
+      }
+    }
+    const quotesArr: Array<[string, Quote]> = [];
+    for (const [k, v] of quoteMap.entries()) {
+      if (k.split("|")[0] >= cutoff) quotesArr.push([k, v]);
+    }
+    const extArr: Array<[string, ExternalRecord]> = [];
+    for (const [k, v] of externalMap.entries()) {
+      if (v.date >= cutoff) extArr.push([k, v]);
+    }
     const payload = JSON.stringify({
       settings: currentSettings,
       preferences: currentPrefs,
       feedConfig: currentFeedConfig,
+      candles: compactCandles,
+      quotes: quotesArr,
+      external: extArr,
       alerts: alertsList.slice(-1000),
       papers: papersList.slice(-1000),
       leaderRuns: leaderRuns.slice(-500),
@@ -252,7 +349,7 @@ function schedulePersist(): void {
   persistTimer = setTimeout(() => {
     persistTimer = null;
     writeStateFile();
-  }, 500);
+  }, 800);
   persistTimer.unref();
 }
 
@@ -272,18 +369,36 @@ export function init(): void {
       if (raw.preferences && typeof raw.preferences === "object") {
         currentPrefs = { ...WEB_DEFAULTS, ...raw.preferences };
       }
-      if (raw.feedConfig && typeof raw.feedConfig === "object") {
-        const mode = raw.feedConfig.mode === "COMMON_SERVER" ? "COMMON_SERVER" : "BROKER_API";
-        const serverUrl =
-          typeof raw.feedConfig.serverUrl === "string"
-            ? raw.feedConfig.serverUrl
-            : currentFeedConfig.serverUrl;
-        currentFeedConfig = {
-          mode: process.env.FEED_MODE ? defaultFeedMode() : mode,
-          serverUrl: process.env.TRADEDESK_SERVER_URL
-            ? String(process.env.TRADEDESK_SERVER_URL).trim()
-            : serverUrl,
-        };
+      currentFeedConfig = { mode: "BROKER_API" };
+      if (Array.isArray(raw.candles)) {
+        for (const row of raw.candles) {
+          if (!Array.isArray(row) || row.length < 9) continue;
+          const [symbol, source, tf, ts, o, h, l, c, v] = row;
+          const candle: Candle = { ts: Number(ts), o: Number(o), h: Number(h), l: Number(l), c: Number(c), v: Number(v) };
+          if (!isValidCandle(candle)) continue;
+          const d = day(candle.ts);
+          candleMap.set(`${symbol}|${source}|${tf}|${candle.ts}`, {
+            ...candle,
+            symbol: String(symbol),
+            source: String(source),
+            tf: Number(tf),
+            day: d,
+          });
+        }
+      }
+      if (Array.isArray(raw.quotes)) {
+        for (const entry of raw.quotes) {
+          if (Array.isArray(entry) && entry.length === 2 && typeof entry[0] === "string" && entry[1]) {
+            quoteMap.set(entry[0], entry[1] as Quote);
+          }
+        }
+      }
+      if (Array.isArray(raw.external)) {
+        for (const entry of raw.external) {
+          if (Array.isArray(entry) && entry.length === 2 && typeof entry[0] === "string" && entry[1]) {
+            externalMap.set(entry[0], entry[1] as ExternalRecord);
+          }
+        }
       }
       if (Array.isArray(raw.alerts)) {
         alertsList.splice(0, alertsList.length, ...raw.alerts);
@@ -305,24 +420,15 @@ export function init(): void {
   } catch {
     // Keep clean defaults if state file cannot be read
   }
+  pruneOlderThan30Days();
 }
 
 export function feedConfig(): FeedConfig {
   return { ...currentFeedConfig };
 }
 
-export function saveFeedConfig(next: Partial<FeedConfig>): FeedConfig {
-  const mode: FeedMode =
-    next.mode === "COMMON_SERVER"
-      ? "COMMON_SERVER"
-      : next.mode === "BROKER_API"
-        ? "BROKER_API"
-        : currentFeedConfig.mode;
-  const serverUrl =
-    typeof next.serverUrl === "string"
-      ? next.serverUrl.trim()
-      : currentFeedConfig.serverUrl;
-  currentFeedConfig = { mode, serverUrl };
+export function saveFeedConfig(_next: Partial<FeedConfig>): FeedConfig {
+  currentFeedConfig = { mode: "BROKER_API" };
   schedulePersist();
   return feedConfig();
 }
@@ -397,7 +503,44 @@ export function put(
   }
   const ts = fetchAt ?? nowMs();
   for (const d of days) fetchedMap.set(`${symbol}|${source}|${tf}|${d}`, ts);
+  schedulePersist();
   return valid.length;
+}
+
+export function putQuote(dateStr: string, symbol: string, quote: Quote): void {
+  const key = `${dateStr}|${symbol}`;
+  const prev = quoteMap.get(key) ?? {};
+  quoteMap.set(key, { ...prev, ...quote });
+  schedulePersist();
+}
+
+export function updatePaperQty(id: number, qty: number): PaperTrade | null {
+  const t = papersList.find((p) => p.id === id);
+  if (!t || !Number.isInteger(qty) || qty < 1 || qty > 100000) return null;
+  t.quantity = qty;
+  schedulePersist();
+  return { ...t };
+}
+
+export function deletePaper(id: number): boolean {
+  const idx = papersList.findIndex((p) => p.id === id);
+  if (idx === -1) return false;
+  papersList.splice(idx, 1);
+  schedulePersist();
+  return true;
+}
+
+export function deleteAlert(symbol: string, ts: number): boolean {
+  const idx = alertsList.findIndex((a) => a.symbol === symbol && a.ts === ts);
+  if (idx === -1) return false;
+  alertsList.splice(idx, 1);
+  schedulePersist();
+  return true;
+}
+
+export function clearAlerts(): void {
+  alertsList.length = 0;
+  schedulePersist();
 }
 
 export function candles(
