@@ -17,6 +17,11 @@ files:
   - "!.github/**"
   - "!.aistudio/**"
   - "!.env"
+  - "!node_modules/electron/**"
+  - "!node_modules/electron-builder/**"
+  - "!node_modules/typescript/**"
+  - "!node_modules/@typescript/**"
+  - "!node_modules/@types/**"
 win:
   icon: electron/icon.ico
   target:

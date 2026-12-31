@@ -135,6 +135,9 @@ function extractNestedString(
   if (obj.data && typeof obj.data === "object" && !Array.isArray(obj.data)) {
     sources.push(obj.data as Record<string, unknown>);
   }
+  if (Array.isArray(obj.error) && obj.error[0] && typeof obj.error[0] === "object") {
+    sources.push(obj.error[0] as Record<string, unknown>);
+  }
   for (const src of sources) {
     for (const k of keys) {
       const v = src[k];
@@ -175,15 +178,20 @@ export async function loginKotak(
     }
 
     // Step 2: tradeApiValidate (MPIN)
+    // Kotak Neo v2 requires Authorization (consumer token), Auth (view token), and Sid (view sid).
     const step2 = await postJson(
       VALIDATE_URL,
-      { Authorization: viewToken, Sid: viewSid },
+      {
+        Authorization: creds.token,
+        Auth: viewToken,
+        Sid: viewSid,
+      },
       { mpin: creds.mpin },
     );
 
     if (step2.status < 200 || step2.status >= 300) {
       const msg =
-        extractNestedString(step2.data, ["message", "errMsg", "error"]) ||
+        extractNestedString(step2.data, ["message", "errMsg", "error", "errorMessage"]) ||
         `Kotak MPIN validation rejected (HTTP ${step2.status})`;
       lastError = msg.slice(0, 140);
       return { ok: false, status: getKotakStatus(), message: lastError };
