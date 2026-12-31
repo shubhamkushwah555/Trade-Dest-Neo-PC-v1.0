@@ -1,0 +1,6 @@
+{
+  "name": "Trade Desk · Neo pluse",
+  "description": "Closed-candle intraday scanner dashboard with ORB, VWAP, DEMA, ATR analysis, sector heatmap, market breadth, alerts, paper trading, and offline demo simulator.",
+  "requestFramePermissions": [],
+  "capabilities": []
+}
