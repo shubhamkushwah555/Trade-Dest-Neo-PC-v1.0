@@ -1,0 +1,21 @@
+CLOUD MIGRATION (when Oracle capacity is available)
+=================================================
+Copy the TradeDesk-Server source to your Ubuntu server with Python 3.11+.
+Use a SQLite backup from BACKUP_DATABASE.bat or the Server screen. Stop the local
+worker before the final backup / migration to avoid collecting twice.
+Move the backup securely to Linux. Restore with:
+    python3 server/server.py restore /path/to/backup.sqlite3
+Keep a copy of the old backup. Startup on Linux:
+    python3 server/server.py start --offline --no-browser
+Server binds to 127.0.0.1:8767 only and generates a server password if absent.
+Install Tailscale on the new server and use private HTTPS Serve:
+    tailscale serve --bg http://127.0.0.1:8767
+Use the new URL and server password on the web and Android Server tab.
+Broker credentials are deliberately not stored; re-authentication is needed.
+For the command-line broker login use:
+    python3 server/server.py start --no-browser
+Stop an existing process before starting this command.
+Do not use Funnel, public reverse proxy or public port 8767. Set up a service
+manager and protected backups as appropriate; this package does not configure
+systemd or cloud resources automatically. Idle OCI capacity / charges are not
+guaranteed. Confirm broker endpoint and complete candle availability first.

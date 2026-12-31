@@ -1,0 +1,2018 @@
+[
+  {
+    "id": "NXST",
+    "name": "Nexus Select Trust REIT",
+    "sector": "Realty",
+    "exchange": "nse_cm",
+    "neo": "NXST-RR",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "BIRET",
+    "name": "Brookfield India REIT",
+    "sector": "Realty",
+    "exchange": "nse_cm",
+    "neo": "BIRET-RR",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "MINDSPACE",
+    "name": "Mindspace Business Parks REIT",
+    "sector": "Realty",
+    "exchange": "nse_cm",
+    "neo": "MINDSPACE-RR",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "EMBASSY",
+    "name": "Embassy Office Parks REIT",
+    "sector": "Realty",
+    "exchange": "nse_cm",
+    "neo": "EMBASSY-RR",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "IDX_INDIAVIX",
+    "name": "NSE Volatility Index",
+    "sector": "Index",
+    "exchange": "nse_cm",
+    "neo": "INDIA VIX",
+    "index": true,
+    "groups": []
+  },
+  {
+    "id": "IDX_SENSEX",
+    "name": "BSE Sensex 30 Index",
+    "sector": "Index",
+    "exchange": "bse_cm",
+    "neo": "SENSEX",
+    "index": true,
+    "groups": []
+  },
+  {
+    "id": "IDX_FINNIFTY",
+    "name": "NSE Financial Services",
+    "sector": "Index",
+    "exchange": "nse_cm",
+    "neo": "Nifty Fin Service",
+    "index": true,
+    "groups": []
+  },
+  {
+    "id": "IDX_BANKNIFTY",
+    "name": "NSE Nifty Bank Index",
+    "sector": "Index",
+    "exchange": "nse_cm",
+    "neo": "Nifty Bank",
+    "index": true,
+    "groups": []
+  },
+  {
+    "id": "IDX_NIFTY50",
+    "name": "NSE Nifty 50 Index",
+    "sector": "Index",
+    "exchange": "nse_cm",
+    "neo": "Nifty 50",
+    "index": true,
+    "groups": []
+  },
+  {
+    "id": "HDFCBANK",
+    "name": "HDFC Bank Ltd",
+    "sector": "Banking",
+    "exchange": "nse_cm",
+    "neo": "HDFCBANK-EQ",
+    "index": false,
+    "groups": [
+      "N50",
+      "BNF",
+      "FIN",
+      "SX"
+    ]
+  },
+  {
+    "id": "ICICIBANK",
+    "name": "ICICI Bank Ltd",
+    "sector": "Banking",
+    "exchange": "nse_cm",
+    "neo": "ICICIBANK-EQ",
+    "index": false,
+    "groups": [
+      "N50",
+      "BNF",
+      "FIN",
+      "SX"
+    ]
+  },
+  {
+    "id": "KOTAKBANK",
+    "name": "Kotak Mahindra Bank",
+    "sector": "Banking",
+    "exchange": "nse_cm",
+    "neo": "KOTAKBANK-EQ",
+    "index": false,
+    "groups": [
+      "N50",
+      "BNF",
+      "FIN",
+      "SX"
+    ]
+  },
+  {
+    "id": "AXISBANK",
+    "name": "Axis Bank Ltd",
+    "sector": "Banking",
+    "exchange": "nse_cm",
+    "neo": "AXISBANK-EQ",
+    "index": false,
+    "groups": [
+      "N50",
+      "BNF",
+      "FIN",
+      "SX"
+    ]
+  },
+  {
+    "id": "INDUSINDBK",
+    "name": "IndusInd Bank Ltd",
+    "sector": "Banking",
+    "exchange": "nse_cm",
+    "neo": "INDUSINDBK-EQ",
+    "index": false,
+    "groups": [
+      "N50",
+      "BNF",
+      "SX"
+    ]
+  },
+  {
+    "id": "FEDERALBNK",
+    "name": "Federal Bank Ltd",
+    "sector": "Banking",
+    "exchange": "nse_cm",
+    "neo": "FEDERALBNK-EQ",
+    "index": false,
+    "groups": [
+      "BNF"
+    ]
+  },
+  {
+    "id": "IDFCFIRSTB",
+    "name": "IDFC First Bank Ltd",
+    "sector": "Banking",
+    "exchange": "nse_cm",
+    "neo": "IDFCFIRSTB-EQ",
+    "index": false,
+    "groups": [
+      "BNF"
+    ]
+  },
+  {
+    "id": "AUBANK",
+    "name": "AU Small Finance Bank",
+    "sector": "Banking",
+    "exchange": "nse_cm",
+    "neo": "AUBANK-EQ",
+    "index": false,
+    "groups": [
+      "BNF"
+    ]
+  },
+  {
+    "id": "BANDHANBNK",
+    "name": "Bandhan Bank Ltd",
+    "sector": "Banking",
+    "exchange": "nse_cm",
+    "neo": "BANDHANBNK-EQ",
+    "index": false,
+    "groups": [
+      "BNF"
+    ]
+  },
+  {
+    "id": "YESBANK",
+    "name": "Yes Bank Ltd",
+    "sector": "Banking",
+    "exchange": "nse_cm",
+    "neo": "YESBANK-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "RBLBANK",
+    "name": "RBL Bank Ltd",
+    "sector": "Banking",
+    "exchange": "nse_cm",
+    "neo": "RBLBANK-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "SBIN",
+    "name": "State Bank of India",
+    "sector": "PSU Bank",
+    "exchange": "nse_cm",
+    "neo": "SBIN-EQ",
+    "index": false,
+    "groups": [
+      "N50",
+      "BNF",
+      "FIN",
+      "SX"
+    ]
+  },
+  {
+    "id": "BANKBARODA",
+    "name": "Bank of Baroda",
+    "sector": "PSU Bank",
+    "exchange": "nse_cm",
+    "neo": "BANKBARODA-EQ",
+    "index": false,
+    "groups": [
+      "BNF"
+    ]
+  },
+  {
+    "id": "PNB",
+    "name": "Punjab National Bank",
+    "sector": "PSU Bank",
+    "exchange": "nse_cm",
+    "neo": "PNB-EQ",
+    "index": false,
+    "groups": [
+      "BNF"
+    ]
+  },
+  {
+    "id": "CANBK",
+    "name": "Canara Bank",
+    "sector": "PSU Bank",
+    "exchange": "nse_cm",
+    "neo": "CANBK-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "UNIONBANK",
+    "name": "Union Bank of India",
+    "sector": "PSU Bank",
+    "exchange": "nse_cm",
+    "neo": "UNIONBANK-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "INDIANB",
+    "name": "Indian Bank",
+    "sector": "PSU Bank",
+    "exchange": "nse_cm",
+    "neo": "INDIANB-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "BANKINDIA",
+    "name": "Bank of India",
+    "sector": "PSU Bank",
+    "exchange": "nse_cm",
+    "neo": "BANKINDIA-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "MAHABANK",
+    "name": "Bank of Maharashtra",
+    "sector": "PSU Bank",
+    "exchange": "nse_cm",
+    "neo": "MAHABANK-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "IOB",
+    "name": "Indian Overseas Bank",
+    "sector": "PSU Bank",
+    "exchange": "nse_cm",
+    "neo": "IOB-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "UCOBANK",
+    "name": "UCO Bank",
+    "sector": "PSU Bank",
+    "exchange": "nse_cm",
+    "neo": "UCOBANK-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "TCS",
+    "name": "Tata Consultancy Svcs",
+    "sector": "IT",
+    "exchange": "nse_cm",
+    "neo": "TCS-EQ",
+    "index": false,
+    "groups": [
+      "N50",
+      "SX"
+    ]
+  },
+  {
+    "id": "INFY",
+    "name": "Infosys Ltd",
+    "sector": "IT",
+    "exchange": "nse_cm",
+    "neo": "INFY-EQ",
+    "index": false,
+    "groups": [
+      "N50",
+      "SX"
+    ]
+  },
+  {
+    "id": "HCLTECH",
+    "name": "HCL Technologies",
+    "sector": "IT",
+    "exchange": "nse_cm",
+    "neo": "HCLTECH-EQ",
+    "index": false,
+    "groups": [
+      "N50",
+      "SX"
+    ]
+  },
+  {
+    "id": "WIPRO",
+    "name": "Wipro Ltd",
+    "sector": "IT",
+    "exchange": "nse_cm",
+    "neo": "WIPRO-EQ",
+    "index": false,
+    "groups": [
+      "N50"
+    ]
+  },
+  {
+    "id": "TECHM",
+    "name": "Tech Mahindra Ltd",
+    "sector": "IT",
+    "exchange": "nse_cm",
+    "neo": "TECHM-EQ",
+    "index": false,
+    "groups": [
+      "N50",
+      "SX"
+    ]
+  },
+  {
+    "id": "LTIM",
+    "name": "LTIMindtree Ltd",
+    "sector": "IT",
+    "exchange": "nse_cm",
+    "neo": "LTIM-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "PERSISTENT",
+    "name": "Persistent Systems",
+    "sector": "IT",
+    "exchange": "nse_cm",
+    "neo": "PERSISTENT-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "COFORGE",
+    "name": "Coforge Ltd",
+    "sector": "IT",
+    "exchange": "nse_cm",
+    "neo": "COFORGE-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "MPHASIS",
+    "name": "Mphasis Ltd",
+    "sector": "IT",
+    "exchange": "nse_cm",
+    "neo": "MPHASIS-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "LTTS",
+    "name": "L&T Technology Svcs",
+    "sector": "IT",
+    "exchange": "nse_cm",
+    "neo": "LTTS-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "BAJFINANCE",
+    "name": "Bajaj Finance Ltd",
+    "sector": "Financials",
+    "exchange": "nse_cm",
+    "neo": "BAJFINANCE-EQ",
+    "index": false,
+    "groups": [
+      "N50",
+      "FIN",
+      "SX"
+    ]
+  },
+  {
+    "id": "BAJAJFINSV",
+    "name": "Bajaj Finserv Ltd",
+    "sector": "Financials",
+    "exchange": "nse_cm",
+    "neo": "BAJAJFINSV-EQ",
+    "index": false,
+    "groups": [
+      "N50",
+      "FIN",
+      "SX"
+    ]
+  },
+  {
+    "id": "JIOFIN",
+    "name": "Jio Financial Services",
+    "sector": "Financials",
+    "exchange": "nse_cm",
+    "neo": "JIOFIN-EQ",
+    "index": false,
+    "groups": [
+      "N50",
+      "FIN"
+    ]
+  },
+  {
+    "id": "SHRIRAMFIN",
+    "name": "Shriram Finance Ltd",
+    "sector": "Financials",
+    "exchange": "nse_cm",
+    "neo": "SHRIRAMFIN-EQ",
+    "index": false,
+    "groups": [
+      "N50",
+      "FIN"
+    ]
+  },
+  {
+    "id": "CHOLAFIN",
+    "name": "Cholamandalam Inv.",
+    "sector": "Financials",
+    "exchange": "nse_cm",
+    "neo": "CHOLAFIN-EQ",
+    "index": false,
+    "groups": [
+      "FIN"
+    ]
+  },
+  {
+    "id": "SBILIFE",
+    "name": "SBI Life Insurance",
+    "sector": "Financials",
+    "exchange": "nse_cm",
+    "neo": "SBILIFE-EQ",
+    "index": false,
+    "groups": [
+      "N50",
+      "FIN"
+    ]
+  },
+  {
+    "id": "HDFCLIFE",
+    "name": "HDFC Life Insurance",
+    "sector": "Financials",
+    "exchange": "nse_cm",
+    "neo": "HDFCLIFE-EQ",
+    "index": false,
+    "groups": [
+      "N50",
+      "FIN"
+    ]
+  },
+  {
+    "id": "ICICIGI",
+    "name": "ICICI Lombard Gen Ins",
+    "sector": "Financials",
+    "exchange": "nse_cm",
+    "neo": "ICICIGI-EQ",
+    "index": false,
+    "groups": [
+      "FIN"
+    ]
+  },
+  {
+    "id": "ICICIPRULI",
+    "name": "ICICI Prudential Life",
+    "sector": "Financials",
+    "exchange": "nse_cm",
+    "neo": "ICICIPRULI-EQ",
+    "index": false,
+    "groups": [
+      "FIN"
+    ]
+  },
+  {
+    "id": "PFC",
+    "name": "Power Finance Corp",
+    "sector": "Financials",
+    "exchange": "nse_cm",
+    "neo": "PFC-EQ",
+    "index": false,
+    "groups": [
+      "FIN"
+    ]
+  },
+  {
+    "id": "RECLTD",
+    "name": "REC Ltd",
+    "sector": "Financials",
+    "exchange": "nse_cm",
+    "neo": "RECLTD-EQ",
+    "index": false,
+    "groups": [
+      "FIN"
+    ]
+  },
+  {
+    "id": "MUTHOOTFIN",
+    "name": "Muthoot Finance Ltd",
+    "sector": "Financials",
+    "exchange": "nse_cm",
+    "neo": "MUTHOOTFIN-EQ",
+    "index": false,
+    "groups": [
+      "FIN"
+    ]
+  },
+  {
+    "id": "SBICARD",
+    "name": "SBI Cards & Payment",
+    "sector": "Financials",
+    "exchange": "nse_cm",
+    "neo": "SBICARD-EQ",
+    "index": false,
+    "groups": [
+      "FIN"
+    ]
+  },
+  {
+    "id": "LICHSGFIN",
+    "name": "LIC Housing Finance",
+    "sector": "Financials",
+    "exchange": "nse_cm",
+    "neo": "LICHSGFIN-EQ",
+    "index": false,
+    "groups": [
+      "FIN"
+    ]
+  },
+  {
+    "id": "HDFCAMC",
+    "name": "HDFC AMC Ltd",
+    "sector": "Financials",
+    "exchange": "nse_cm",
+    "neo": "HDFCAMC-EQ",
+    "index": false,
+    "groups": [
+      "FIN"
+    ]
+  },
+  {
+    "id": "BSE",
+    "name": "BSE Ltd",
+    "sector": "Financials",
+    "exchange": "nse_cm",
+    "neo": "BSE-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "M&M",
+    "name": "Mahindra & Mahindra",
+    "sector": "Auto",
+    "exchange": "nse_cm",
+    "neo": "M&M-EQ",
+    "index": false,
+    "groups": [
+      "N50",
+      "SX"
+    ]
+  },
+  {
+    "id": "MARUTI",
+    "name": "Maruti Suzuki India",
+    "sector": "Auto",
+    "exchange": "nse_cm",
+    "neo": "MARUTI-EQ",
+    "index": false,
+    "groups": [
+      "N50",
+      "SX"
+    ]
+  },
+  {
+    "id": "TATAMOTORS",
+    "name": "Tata Motors Ltd",
+    "sector": "Auto",
+    "exchange": "nse_cm",
+    "neo": "TATAMOTORS-EQ",
+    "index": false,
+    "groups": [
+      "N50",
+      "SX"
+    ]
+  },
+  {
+    "id": "BAJAJ-AUTO",
+    "name": "Bajaj Auto Ltd",
+    "sector": "Auto",
+    "exchange": "nse_cm",
+    "neo": "BAJAJ-AUTO-EQ",
+    "index": false,
+    "groups": [
+      "N50"
+    ]
+  },
+  {
+    "id": "EICHERMOT",
+    "name": "Eicher Motors Ltd",
+    "sector": "Auto",
+    "exchange": "nse_cm",
+    "neo": "EICHERMOT-EQ",
+    "index": false,
+    "groups": [
+      "N50"
+    ]
+  },
+  {
+    "id": "HEROMOTOCO",
+    "name": "Hero MotoCorp Ltd",
+    "sector": "Auto",
+    "exchange": "nse_cm",
+    "neo": "HEROMOTOCO-EQ",
+    "index": false,
+    "groups": [
+      "N50"
+    ]
+  },
+  {
+    "id": "TVSMOTOR",
+    "name": "TVS Motor Company",
+    "sector": "Auto",
+    "exchange": "nse_cm",
+    "neo": "TVSMOTOR-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "ASHOKLEY",
+    "name": "Ashok Leyland Ltd",
+    "sector": "Auto",
+    "exchange": "nse_cm",
+    "neo": "ASHOKLEY-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "BHARATFORG",
+    "name": "Bharat Forge Ltd",
+    "sector": "Auto",
+    "exchange": "nse_cm",
+    "neo": "BHARATFORG-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "MOTHERSON",
+    "name": "Samvardhana Motherson",
+    "sector": "Auto",
+    "exchange": "nse_cm",
+    "neo": "MOTHERSON-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "BALKRISIND",
+    "name": "Balkrishna Industries",
+    "sector": "Auto",
+    "exchange": "nse_cm",
+    "neo": "BALKRISIND-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "BOSCHLTD",
+    "name": "Bosch Ltd",
+    "sector": "Auto",
+    "exchange": "nse_cm",
+    "neo": "BOSCHLTD-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "RELIANCE",
+    "name": "Reliance Industries",
+    "sector": "Energy & Oil",
+    "exchange": "nse_cm",
+    "neo": "RELIANCE-EQ",
+    "index": false,
+    "groups": [
+      "N50",
+      "SX"
+    ]
+  },
+  {
+    "id": "ONGC",
+    "name": "Oil & Natural Gas Corp",
+    "sector": "Energy & Oil",
+    "exchange": "nse_cm",
+    "neo": "ONGC-EQ",
+    "index": false,
+    "groups": [
+      "N50"
+    ]
+  },
+  {
+    "id": "BPCL",
+    "name": "Bharat Petroleum Corp",
+    "sector": "Energy & Oil",
+    "exchange": "nse_cm",
+    "neo": "BPCL-EQ",
+    "index": false,
+    "groups": [
+      "N50"
+    ]
+  },
+  {
+    "id": "IOC",
+    "name": "Indian Oil Corp",
+    "sector": "Energy & Oil",
+    "exchange": "nse_cm",
+    "neo": "IOC-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "HINDPETRO",
+    "name": "Hindustan Petroleum",
+    "sector": "Energy & Oil",
+    "exchange": "nse_cm",
+    "neo": "HINDPETRO-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "GAIL",
+    "name": "GAIL (India) Ltd",
+    "sector": "Energy & Oil",
+    "exchange": "nse_cm",
+    "neo": "GAIL-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "PETRONET",
+    "name": "Petronet LNG Ltd",
+    "sector": "Energy & Oil",
+    "exchange": "nse_cm",
+    "neo": "PETRONET-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "IGL",
+    "name": "Indraprastha Gas Ltd",
+    "sector": "Energy & Oil",
+    "exchange": "nse_cm",
+    "neo": "IGL-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "TATAPOWER",
+    "name": "Tata Power Company",
+    "sector": "Energy & Oil",
+    "exchange": "nse_cm",
+    "neo": "TATAPOWER-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "ADANIGREEN",
+    "name": "Adani Green Energy",
+    "sector": "Energy & Oil",
+    "exchange": "nse_cm",
+    "neo": "ADANIGREEN-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "LT",
+    "name": "Larsen & Toubro",
+    "sector": "Infra & Power",
+    "exchange": "nse_cm",
+    "neo": "LT-EQ",
+    "index": false,
+    "groups": [
+      "N50",
+      "SX"
+    ]
+  },
+  {
+    "id": "NTPC",
+    "name": "NTPC Ltd",
+    "sector": "Infra & Power",
+    "exchange": "nse_cm",
+    "neo": "NTPC-EQ",
+    "index": false,
+    "groups": [
+      "N50",
+      "SX"
+    ]
+  },
+  {
+    "id": "POWERGRID",
+    "name": "Power Grid Corp",
+    "sector": "Infra & Power",
+    "exchange": "nse_cm",
+    "neo": "POWERGRID-EQ",
+    "index": false,
+    "groups": [
+      "N50",
+      "SX"
+    ]
+  },
+  {
+    "id": "ADANIENT",
+    "name": "Adani Enterprises",
+    "sector": "Infra & Power",
+    "exchange": "nse_cm",
+    "neo": "ADANIENT-EQ",
+    "index": false,
+    "groups": [
+      "N50"
+    ]
+  },
+  {
+    "id": "ADANIPORTS",
+    "name": "Adani Ports & SEZ",
+    "sector": "Infra & Power",
+    "exchange": "nse_cm",
+    "neo": "ADANIPORTS-EQ",
+    "index": false,
+    "groups": [
+      "N50",
+      "SX"
+    ]
+  },
+  {
+    "id": "ULTRACEMCO",
+    "name": "UltraTech Cement",
+    "sector": "Infra & Power",
+    "exchange": "nse_cm",
+    "neo": "ULTRACEMCO-EQ",
+    "index": false,
+    "groups": [
+      "N50",
+      "SX"
+    ]
+  },
+  {
+    "id": "GRASIM",
+    "name": "Grasim Industries",
+    "sector": "Infra & Power",
+    "exchange": "nse_cm",
+    "neo": "GRASIM-EQ",
+    "index": false,
+    "groups": [
+      "N50"
+    ]
+  },
+  {
+    "id": "AMBUJACEM",
+    "name": "Ambuja Cements Ltd",
+    "sector": "Infra & Power",
+    "exchange": "nse_cm",
+    "neo": "AMBUJACEM-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "SHREECEM",
+    "name": "Shree Cement Ltd",
+    "sector": "Infra & Power",
+    "exchange": "nse_cm",
+    "neo": "SHREECEM-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "SIEMENS",
+    "name": "Siemens Ltd",
+    "sector": "Infra & Power",
+    "exchange": "nse_cm",
+    "neo": "SIEMENS-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "ABB",
+    "name": "ABB India Ltd",
+    "sector": "Infra & Power",
+    "exchange": "nse_cm",
+    "neo": "ABB-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "HAL",
+    "name": "Hindustan Aeronautics",
+    "sector": "Infra & Power",
+    "exchange": "nse_cm",
+    "neo": "HAL-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "BEL",
+    "name": "Bharat Electronics",
+    "sector": "Infra & Power",
+    "exchange": "nse_cm",
+    "neo": "BEL-EQ",
+    "index": false,
+    "groups": [
+      "N50"
+    ]
+  },
+  {
+    "id": "BHEL",
+    "name": "Bharat Heavy Elec.",
+    "sector": "Infra & Power",
+    "exchange": "nse_cm",
+    "neo": "BHEL-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "TATASTEEL",
+    "name": "Tata Steel Ltd",
+    "sector": "Metals",
+    "exchange": "nse_cm",
+    "neo": "TATASTEEL-EQ",
+    "index": false,
+    "groups": [
+      "N50",
+      "SX"
+    ]
+  },
+  {
+    "id": "HINDALCO",
+    "name": "Hindalco Industries",
+    "sector": "Metals",
+    "exchange": "nse_cm",
+    "neo": "HINDALCO-EQ",
+    "index": false,
+    "groups": [
+      "N50"
+    ]
+  },
+  {
+    "id": "JSWSTEEL",
+    "name": "JSW Steel Ltd",
+    "sector": "Metals",
+    "exchange": "nse_cm",
+    "neo": "JSWSTEEL-EQ",
+    "index": false,
+    "groups": [
+      "N50"
+    ]
+  },
+  {
+    "id": "COALINDIA",
+    "name": "Coal India Ltd",
+    "sector": "Metals",
+    "exchange": "nse_cm",
+    "neo": "COALINDIA-EQ",
+    "index": false,
+    "groups": [
+      "N50"
+    ]
+  },
+  {
+    "id": "VEDL",
+    "name": "Vedanta Ltd",
+    "sector": "Metals",
+    "exchange": "nse_cm",
+    "neo": "VEDL-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "JINDALSTEL",
+    "name": "Jindal Steel & Power",
+    "sector": "Metals",
+    "exchange": "nse_cm",
+    "neo": "JINDALSTEL-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "NMDC",
+    "name": "NMDC Ltd",
+    "sector": "Metals",
+    "exchange": "nse_cm",
+    "neo": "NMDC-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "SAIL",
+    "name": "Steel Authority of India",
+    "sector": "Metals",
+    "exchange": "nse_cm",
+    "neo": "SAIL-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "NATIONALUM",
+    "name": "National Aluminium",
+    "sector": "Metals",
+    "exchange": "nse_cm",
+    "neo": "NATIONALUM-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "HINDCOPPER",
+    "name": "Hindustan Copper",
+    "sector": "Metals",
+    "exchange": "nse_cm",
+    "neo": "HINDCOPPER-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "SUNPHARMA",
+    "name": "Sun Pharma Industries",
+    "sector": "Pharma",
+    "exchange": "nse_cm",
+    "neo": "SUNPHARMA-EQ",
+    "index": false,
+    "groups": [
+      "N50",
+      "SX"
+    ]
+  },
+  {
+    "id": "CIPLA",
+    "name": "Cipla Ltd",
+    "sector": "Pharma",
+    "exchange": "nse_cm",
+    "neo": "CIPLA-EQ",
+    "index": false,
+    "groups": [
+      "N50"
+    ]
+  },
+  {
+    "id": "DRREDDY",
+    "name": "Dr. Reddy's Labs",
+    "sector": "Pharma",
+    "exchange": "nse_cm",
+    "neo": "DRREDDY-EQ",
+    "index": false,
+    "groups": [
+      "N50"
+    ]
+  },
+  {
+    "id": "DIVISLAB",
+    "name": "Divi's Laboratories",
+    "sector": "Pharma",
+    "exchange": "nse_cm",
+    "neo": "DIVISLAB-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "APOLLOHOSP",
+    "name": "Apollo Hospitals",
+    "sector": "Pharma",
+    "exchange": "nse_cm",
+    "neo": "APOLLOHOSP-EQ",
+    "index": false,
+    "groups": [
+      "N50"
+    ]
+  },
+  {
+    "id": "LUPIN",
+    "name": "Lupin Ltd",
+    "sector": "Pharma",
+    "exchange": "nse_cm",
+    "neo": "LUPIN-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "AUROPHARMA",
+    "name": "Aurobindo Pharma",
+    "sector": "Pharma",
+    "exchange": "nse_cm",
+    "neo": "AUROPHARMA-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "TORNTPHARM",
+    "name": "Torrent Pharma",
+    "sector": "Pharma",
+    "exchange": "nse_cm",
+    "neo": "TORNTPHARM-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "ZYDUSLIFE",
+    "name": "Zydus Lifesciences",
+    "sector": "Pharma",
+    "exchange": "nse_cm",
+    "neo": "ZYDUSLIFE-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "BIOCON",
+    "name": "Biocon Ltd",
+    "sector": "Pharma",
+    "exchange": "nse_cm",
+    "neo": "BIOCON-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "ALKEM",
+    "name": "Alkem Laboratories",
+    "sector": "Pharma",
+    "exchange": "nse_cm",
+    "neo": "ALKEM-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "GLENMARK",
+    "name": "Glenmark Pharma",
+    "sector": "Pharma",
+    "exchange": "nse_cm",
+    "neo": "GLENMARK-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "ITC",
+    "name": "ITC Ltd",
+    "sector": "FMCG",
+    "exchange": "nse_cm",
+    "neo": "ITC-EQ",
+    "index": false,
+    "groups": [
+      "N50",
+      "SX"
+    ]
+  },
+  {
+    "id": "HINDUNILVR",
+    "name": "Hindustan Unilever",
+    "sector": "FMCG",
+    "exchange": "nse_cm",
+    "neo": "HINDUNILVR-EQ",
+    "index": false,
+    "groups": [
+      "N50",
+      "SX"
+    ]
+  },
+  {
+    "id": "NESTLEIND",
+    "name": "Nestle India Ltd",
+    "sector": "FMCG",
+    "exchange": "nse_cm",
+    "neo": "NESTLEIND-EQ",
+    "index": false,
+    "groups": [
+      "N50",
+      "SX"
+    ]
+  },
+  {
+    "id": "BRITANNIA",
+    "name": "Britannia Industries",
+    "sector": "FMCG",
+    "exchange": "nse_cm",
+    "neo": "BRITANNIA-EQ",
+    "index": false,
+    "groups": [
+      "N50"
+    ]
+  },
+  {
+    "id": "TATACONSUM",
+    "name": "Tata Consumer Prods",
+    "sector": "FMCG",
+    "exchange": "nse_cm",
+    "neo": "TATACONSUM-EQ",
+    "index": false,
+    "groups": [
+      "N50"
+    ]
+  },
+  {
+    "id": "DABUR",
+    "name": "Dabur India Ltd",
+    "sector": "FMCG",
+    "exchange": "nse_cm",
+    "neo": "DABUR-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "MARICO",
+    "name": "Marico Ltd",
+    "sector": "FMCG",
+    "exchange": "nse_cm",
+    "neo": "MARICO-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "GODREJCP",
+    "name": "Godrej Consumer Prods",
+    "sector": "FMCG",
+    "exchange": "nse_cm",
+    "neo": "GODREJCP-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "COLPAL",
+    "name": "Colgate-Palmolive",
+    "sector": "FMCG",
+    "exchange": "nse_cm",
+    "neo": "COLPAL-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "VBL",
+    "name": "Varun Beverages Ltd",
+    "sector": "FMCG",
+    "exchange": "nse_cm",
+    "neo": "VBL-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "UBL",
+    "name": "United Breweries",
+    "sector": "FMCG",
+    "exchange": "nse_cm",
+    "neo": "UBL-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "UNITDSPR",
+    "name": "United Spirits Ltd",
+    "sector": "FMCG",
+    "exchange": "nse_cm",
+    "neo": "UNITDSPR-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "DLF",
+    "name": "DLF Ltd",
+    "sector": "Realty",
+    "exchange": "nse_cm",
+    "neo": "DLF-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "GODREJPROP",
+    "name": "Godrej Properties",
+    "sector": "Realty",
+    "exchange": "nse_cm",
+    "neo": "GODREJPROP-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "OBEROIRLTY",
+    "name": "Oberoi Realty Ltd",
+    "sector": "Realty",
+    "exchange": "nse_cm",
+    "neo": "OBEROIRLTY-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "PRESTIGE",
+    "name": "Prestige Estates",
+    "sector": "Realty",
+    "exchange": "nse_cm",
+    "neo": "PRESTIGE-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "PHOENIXLTD",
+    "name": "Phoenix Mills Ltd",
+    "sector": "Realty",
+    "exchange": "nse_cm",
+    "neo": "PHOENIXLTD-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "BRIGADE",
+    "name": "Brigade Enterprises",
+    "sector": "Realty",
+    "exchange": "nse_cm",
+    "neo": "BRIGADE-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "LODHA",
+    "name": "Macrotech Developers",
+    "sector": "Realty",
+    "exchange": "nse_cm",
+    "neo": "LODHA-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "SOBHA",
+    "name": "Sobha Ltd",
+    "sector": "Realty",
+    "exchange": "nse_cm",
+    "neo": "SOBHA-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "BHARTIARTL",
+    "name": "Bharti Airtel Ltd",
+    "sector": "Telecom & Media",
+    "exchange": "nse_cm",
+    "neo": "BHARTIARTL-EQ",
+    "index": false,
+    "groups": [
+      "N50",
+      "SX"
+    ]
+  },
+  {
+    "id": "INDUSTOWER",
+    "name": "Indus Towers Ltd",
+    "sector": "Telecom & Media",
+    "exchange": "nse_cm",
+    "neo": "INDUSTOWER-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "IDEA",
+    "name": "Vodafone Idea Ltd",
+    "sector": "Telecom & Media",
+    "exchange": "nse_cm",
+    "neo": "IDEA-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "TATACOMM",
+    "name": "Tata Communications",
+    "sector": "Telecom & Media",
+    "exchange": "nse_cm",
+    "neo": "TATACOMM-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "ZEEL",
+    "name": "Zee Entertainment",
+    "sector": "Telecom & Media",
+    "exchange": "nse_cm",
+    "neo": "ZEEL-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "SUNTV",
+    "name": "Sun TV Network",
+    "sector": "Telecom & Media",
+    "exchange": "nse_cm",
+    "neo": "SUNTV-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "PVRINOX",
+    "name": "PVR INOX Ltd",
+    "sector": "Telecom & Media",
+    "exchange": "nse_cm",
+    "neo": "PVRINOX-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "TITAN",
+    "name": "Titan Company Ltd",
+    "sector": "Consumer Durables",
+    "exchange": "nse_cm",
+    "neo": "TITAN-EQ",
+    "index": false,
+    "groups": [
+      "N50",
+      "SX"
+    ]
+  },
+  {
+    "id": "ASIANPAINT",
+    "name": "Asian Paints Ltd",
+    "sector": "Consumer Durables",
+    "exchange": "nse_cm",
+    "neo": "ASIANPAINT-EQ",
+    "index": false,
+    "groups": [
+      "N50",
+      "SX"
+    ]
+  },
+  {
+    "id": "TRENT",
+    "name": "Trent Ltd",
+    "sector": "Consumer Durables",
+    "exchange": "nse_cm",
+    "neo": "TRENT-EQ",
+    "index": false,
+    "groups": [
+      "N50"
+    ]
+  },
+  {
+    "id": "HAVELLS",
+    "name": "Havells India Ltd",
+    "sector": "Consumer Durables",
+    "exchange": "nse_cm",
+    "neo": "HAVELLS-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "VOLTAS",
+    "name": "Voltas Ltd",
+    "sector": "Consumer Durables",
+    "exchange": "nse_cm",
+    "neo": "VOLTAS-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "DIXON",
+    "name": "Dixon Technologies",
+    "sector": "Consumer Durables",
+    "exchange": "nse_cm",
+    "neo": "DIXON-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "BLUESTARCO",
+    "name": "Blue Star Ltd",
+    "sector": "Consumer Durables",
+    "exchange": "nse_cm",
+    "neo": "BLUESTARCO-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "CROMPTON",
+    "name": "Crompton Greaves Cons.",
+    "sector": "Consumer Durables",
+    "exchange": "nse_cm",
+    "neo": "CROMPTON-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "PIDILITIND",
+    "name": "Pidilite Industries",
+    "sector": "Consumer Durables",
+    "exchange": "nse_cm",
+    "neo": "PIDILITIND-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "POLYCAB",
+    "name": "Polycab India Ltd",
+    "sector": "Consumer Durables",
+    "exchange": "nse_cm",
+    "neo": "POLYCAB-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "ETERNAL",
+    "name": "Eternal (Zomato) Ltd",
+    "sector": "Consumer Durables",
+    "exchange": "nse_cm",
+    "neo": "ETERNAL-EQ",
+    "index": false,
+    "groups": [
+      "SX"
+    ]
+  },
+  {
+    "id": "SRF",
+    "name": "SRF Ltd",
+    "sector": "Consumer Durables",
+    "exchange": "nse_cm",
+    "neo": "SRF-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "DEEPAKNTR",
+    "name": "Deepak Nitrite Ltd",
+    "sector": "Consumer Durables",
+    "exchange": "nse_cm",
+    "neo": "DEEPAKNTR-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "TATACHEM",
+    "name": "Tata Chemicals Ltd",
+    "sector": "Consumer Durables",
+    "exchange": "nse_cm",
+    "neo": "TATACHEM-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "UPL",
+    "name": "UPL Ltd",
+    "sector": "Consumer Durables",
+    "exchange": "nse_cm",
+    "neo": "UPL-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "PIIND",
+    "name": "PI Industries Ltd",
+    "sector": "Consumer Durables",
+    "exchange": "nse_cm",
+    "neo": "PIIND-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "NAVINFLUOR",
+    "name": "Navin Fluorine Intl",
+    "sector": "Consumer Durables",
+    "exchange": "nse_cm",
+    "neo": "NAVINFLUOR-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "ATUL",
+    "name": "Atul Ltd",
+    "sector": "Consumer Durables",
+    "exchange": "nse_cm",
+    "neo": "ATUL-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "AARTIIND",
+    "name": "Aarti Industries Ltd",
+    "sector": "Consumer Durables",
+    "exchange": "nse_cm",
+    "neo": "AARTIIND-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "COROMANDEL",
+    "name": "Coromandel Intl",
+    "sector": "Consumer Durables",
+    "exchange": "nse_cm",
+    "neo": "COROMANDEL-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "ACC",
+    "name": "ACC Ltd",
+    "sector": "Infra & Power",
+    "exchange": "nse_cm",
+    "neo": "ACC-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "DALBHARAT",
+    "name": "Dalmia Bharat Ltd",
+    "sector": "Infra & Power",
+    "exchange": "nse_cm",
+    "neo": "DALBHARAT-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "RAMCOCEM",
+    "name": "The Ramco Cements",
+    "sector": "Infra & Power",
+    "exchange": "nse_cm",
+    "neo": "RAMCOCEM-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "JKCEMENT",
+    "name": "JK Cement Ltd",
+    "sector": "Infra & Power",
+    "exchange": "nse_cm",
+    "neo": "JKCEMENT-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "NUVOCO",
+    "name": "Nuvoco Vistas Corp",
+    "sector": "Infra & Power",
+    "exchange": "nse_cm",
+    "neo": "NUVOCO-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "NETWORK18",
+    "name": "Network18 Media",
+    "sector": "Telecom & Media",
+    "exchange": "nse_cm",
+    "neo": "NETWORK18-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "SAREGAMA",
+    "name": "Saregama India Ltd",
+    "sector": "Telecom & Media",
+    "exchange": "nse_cm",
+    "neo": "SAREGAMA-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "NAZARA",
+    "name": "Nazara Technologies",
+    "sector": "Telecom & Media",
+    "exchange": "nse_cm",
+    "neo": "NAZARA-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "TIPSMUSIC",
+    "name": "Tips Music Ltd",
+    "sector": "Telecom & Media",
+    "exchange": "nse_cm",
+    "neo": "TIPSMUSIC-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "MAXHEALTH",
+    "name": "Max Healthcare Inst",
+    "sector": "Pharma",
+    "exchange": "nse_cm",
+    "neo": "MAXHEALTH-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "FORTIS",
+    "name": "Fortis Healthcare",
+    "sector": "Pharma",
+    "exchange": "nse_cm",
+    "neo": "FORTIS-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "SYNGENE",
+    "name": "Syngene International",
+    "sector": "Pharma",
+    "exchange": "nse_cm",
+    "neo": "SYNGENE-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "LALPATHLAB",
+    "name": "Dr. Lal PathLabs",
+    "sector": "Pharma",
+    "exchange": "nse_cm",
+    "neo": "LALPATHLAB-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "METROPOLIS",
+    "name": "Metropolis Healthcare",
+    "sector": "Pharma",
+    "exchange": "nse_cm",
+    "neo": "METROPOLIS-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "KIMS",
+    "name": "Krishna Inst of Med",
+    "sector": "Pharma",
+    "exchange": "nse_cm",
+    "neo": "KIMS-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "NH",
+    "name": "Narayana Hrudayalaya",
+    "sector": "Pharma",
+    "exchange": "nse_cm",
+    "neo": "NH-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "ASTERDM",
+    "name": "Aster DM Healthcare",
+    "sector": "Pharma",
+    "exchange": "nse_cm",
+    "neo": "ASTERDM-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "IPCALAB",
+    "name": "Ipca Laboratories",
+    "sector": "Pharma",
+    "exchange": "nse_cm",
+    "neo": "IPCALAB-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "LAURUSLABS",
+    "name": "Laurus Labs Ltd",
+    "sector": "Pharma",
+    "exchange": "nse_cm",
+    "neo": "LAURUSLABS-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "GRANULES",
+    "name": "Granules India Ltd",
+    "sector": "Pharma",
+    "exchange": "nse_cm",
+    "neo": "GRANULES-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "NATCOPHARM",
+    "name": "Natco Pharma Ltd",
+    "sector": "Pharma",
+    "exchange": "nse_cm",
+    "neo": "NATCOPHARM-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "CDSL",
+    "name": "Central Depository",
+    "sector": "Financials",
+    "exchange": "nse_cm",
+    "neo": "CDSL-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "ANGELONE",
+    "name": "Angel One Ltd",
+    "sector": "Financials",
+    "exchange": "nse_cm",
+    "neo": "ANGELONE-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "MCX",
+    "name": "Multi Commodity Exch",
+    "sector": "Financials",
+    "exchange": "nse_cm",
+    "neo": "MCX-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "ABCAPITAL",
+    "name": "Aditya Birla Capital",
+    "sector": "Financials",
+    "exchange": "nse_cm",
+    "neo": "ABCAPITAL-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "POONAWALLA",
+    "name": "Poonawalla Fincorp",
+    "sector": "Financials",
+    "exchange": "nse_cm",
+    "neo": "POONAWALLA-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "M&MFIN",
+    "name": "M&M Financial Svcs",
+    "sector": "Financials",
+    "exchange": "nse_cm",
+    "neo": "M&MFIN-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "MANAPPURAM",
+    "name": "Manappuram Finance",
+    "sector": "Financials",
+    "exchange": "nse_cm",
+    "neo": "MANAPPURAM-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "CAMS",
+    "name": "Computer Age Mgmt",
+    "sector": "Financials",
+    "exchange": "nse_cm",
+    "neo": "CAMS-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "KPITTECH",
+    "name": "KPIT Technologies",
+    "sector": "IT",
+    "exchange": "nse_cm",
+    "neo": "KPITTECH-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "TATAELXSI",
+    "name": "Tata Elxsi Ltd",
+    "sector": "IT",
+    "exchange": "nse_cm",
+    "neo": "TATAELXSI-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "CYIENT",
+    "name": "Cyient Ltd",
+    "sector": "IT",
+    "exchange": "nse_cm",
+    "neo": "CYIENT-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "ZENSARTECH",
+    "name": "Zensar Technologies",
+    "sector": "IT",
+    "exchange": "nse_cm",
+    "neo": "ZENSARTECH-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "BSOFT",
+    "name": "Birlasoft Ltd",
+    "sector": "IT",
+    "exchange": "nse_cm",
+    "neo": "BSOFT-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "HFCL",
+    "name": "HFCL Ltd",
+    "sector": "Telecom & Media",
+    "exchange": "nse_cm",
+    "neo": "HFCL-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "ITI",
+    "name": "ITI Ltd",
+    "sector": "Telecom & Media",
+    "exchange": "nse_cm",
+    "neo": "ITI-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "MGL",
+    "name": "Mahanagar Gas Ltd",
+    "sector": "Energy & Oil",
+    "exchange": "nse_cm",
+    "neo": "MGL-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "GUJGASLTD",
+    "name": "Gujarat Gas Ltd",
+    "sector": "Energy & Oil",
+    "exchange": "nse_cm",
+    "neo": "GUJGASLTD-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "OIL",
+    "name": "Oil India Ltd",
+    "sector": "Energy & Oil",
+    "exchange": "nse_cm",
+    "neo": "OIL-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "ATGL",
+    "name": "Adani Total Gas Ltd",
+    "sector": "Energy & Oil",
+    "exchange": "nse_cm",
+    "neo": "ATGL-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "CASTROLIND",
+    "name": "Castrol India Ltd",
+    "sector": "Energy & Oil",
+    "exchange": "nse_cm",
+    "neo": "CASTROLIND-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "ANANTRAJ",
+    "name": "Anant Raj Ltd",
+    "sector": "Realty",
+    "exchange": "nse_cm",
+    "neo": "ANANTRAJ-EQ",
+    "index": false,
+    "groups": []
+  },
+  {
+    "id": "SIGNATURE",
+    "name": "Signatureglobal India",
+    "sector": "Realty",
+    "exchange": "nse_cm",
+    "neo": "SIGNATURE-EQ",
+    "index": false,
+    "groups": []
+  }
+]

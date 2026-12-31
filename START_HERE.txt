@@ -1,0 +1,82 @@
+TRADE DESK NEO PLUSE — PC / CHROME SERVER V1.2
+============================================================
+This is a PC SERVER + CHROME WEBSITE update, NOT Android source.
+Keep the original mobile app and the previous PC folder untouched.
+
+WINDOWS UPDATE (KEEP YOUR DATA)
+1. In your OLD server folder, run BACKUP_DATABASE.bat, then STOP_SERVER.bat.
+   Wait for the old server to stop. Keep that old folder as a fallback.
+2. Extract this ZIP into a NEW folder.
+3. Copy the entire OLD TradeDesk-Server\data folder (if present) into the
+   NEW TradeDesk-Server folder. Copy only after the old server stops.
+   This preserves the market database, backups, password and settings.
+4. Double-click START_WEBSITE.bat. Python 3.11+ is required.
+   Open http://127.0.0.1:8767 in Chrome if not opened automatically.
+5. Use the server password printed in the command window (not Kotak MPIN).
+6. In Chrome, Broker > Kotak Neo, log in again with your own credentials.
+   Credentials are never stored in this package. Keep PC awake and online.
+7. Settings > Live Paper Tracking -> ON if your old saved setting was OFF.
+   Settings > 6/6 Full Match Alerts -> ON for both strategies.
+8. Use the existing private Tailscale Serve URL from phone/other PC.
+   Do not enable Funnel or public port forwarding.
+9. Old market data is preserved by automatic schema migration; the old
+   database must not be reopened with V1.1 code after migration. Use the
+   original untouched folder/backup for rollback.
+
+V1.2 FEATURES
+- Six closed-candle scanner checks: strict ORB body, ORB volume confirmation,
+  volume ratio (previous 20 only), rolling VWAP, DEMA, ATR.
+- 3/3 Core and 6/6 Full server-side timer starts, independent duration clocks
+  in Scanner and stock detail (one-second display updates). Reset with
+  changed direction, gaps, or nonmatching closed candle.
+- ORB range 09:15–09:30 (editable period), first closed breakout timestamp,
+  last direction's first confirmed breakout timestamp, re-entry count.
+  VWAP/DEMA strict separation timestamps and timeframe x consecutive bars.
+- Sector & stock leader ranking by absolute percent change, not local UI
+  search/filters; sector averages with corresponding NSE sector index if
+  available. Leader History records start/end and duration. Overtake event
+  requires previous leader at least 60 seconds; optional toggle defaults OFF.
+  Live leaders freeze at 15:15 IST. Desktop notification requires permission
+  and an open browser; leader records are stored independent of the browser.
+- Alerts: two independent strategies, daily de-dup by strategy/symbol/side;
+  compare P&L, wins/losses, win rate, open trades; Today/All Days/side filters.
+  Paper only, no order placement. Legacy paper rows retained as 6/6 FULL.
+- Paper trade exits: 2 consecutive post-signal closed DEMA-touch candles with
+  at least 30% second body on opposite side and close beyond DEMA.
+  No fixed targets, no automatic break-even. Market-clock cutoff defaults
+  14:59 IST; editable in Params, exit on first usable actual quote at/after
+  cutoff, no new entry thereafter. Exits/realized P&L written once.
+  Unobserved exits are marked MISSED EXIT (no invented price or win/loss).
+- Estimated NSE cash-equity charges using specified rates and brokerage
+  0.03% per leg capped at Rs 20. Paper quantity defaults to 1, editable.
+  Both gross and estimated net profit stored; charges display defaults ON.
+  Not a broker contract note; index paper amounts are illustrative.
+- Demo simulator toggle defaults OFF. When ON, simulated 3/3 entries are
+  capped at 5 BUY / 5 SELL per simulated day; no live DB writes or time exit.
+- Optional entry window and NIFTY alignment default OFF; unavailable NIFTY
+  quote does not block the signal. OB Atlas is not part of this web port.
+- All previous catalog, favorites, custom ticker, broker login, database,
+  CPR, FII/DII cash flow, VIX, backup and private network features retained.
+
+DATA / TIMING LIMITATIONS
+- This is a REST polling collector, NOT a tick WebSocket. UI clocks update
+  every second, but condition/leader changes are known only when the server
+  receives completed candles/quotes. 204 instruments may take several minutes.
+  Stale data is not a live signal. First observation per symbol is a baseline;
+  no retroactive entries or alerts are generated when restarting midday.
+  Timers can reconstruct a continuous matching streak from saved closed bars.
+  No real-time guarantee for exact 14:59 price (actual observed quote only).
+- VWAP uses existing partial warm-up from at least 3 bars before filling
+  its trailing window. Genuine zero-volume index candles use typical-price
+  equal-weight proxy labeled on chart; ordinary stock zero volume fails.
+  EMA seeded from first valid close; ATR initialized using its period.
+- Official NSE sector/VIX/FII data is conditional on source availability;
+  no fabricated candles/quotes. CPR waits until full preceding session.
+  Combined sectors without a corresponding official index use stock averages.
+  Option-chain-derived IV/PCR and OB confluence remain unavailable, as in V1.1.
+- Market history saved 30 calendar days while PC runs and source provides it.
+  All data belongs to the local server, not included in this ZIP.
+- Build checks: Python regression tests, Python compile check and Node JS syntax /
+  rendering checks passed. Installed Chromium executable could not start in
+  the build environment. Actual Chrome visual and Kotak live session testing
+  on your PC is still required. Try Demo first before using live data.
