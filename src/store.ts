@@ -161,16 +161,50 @@ export interface ExternalRecord {
   prev_close?: number | null;
   source?: string;
   fetched_at?: number;
-  values?: Record<string, { price: number; pct: number; ts: number; index: string }>;
+  values?: Record<
+    string,
+    {
+      price: number;
+      pct: number;
+      ts: number;
+      index: string;
+      open?: number | null;
+      high?: number | null;
+      low?: number | null;
+      prev_close?: number | null;
+    }
+  >;
 }
 
-// In-memory tables
+export type FeedMode = "BROKER_API" | "COMMON_SERVER";
+
+export interface FeedConfig {
+  mode: FeedMode;
+  serverUrl: string;
+}
+
+const DATA_DIR = path.resolve(
+  process.env.TRADEDESK_DATA_DIR?.trim() || path.join(__dirname, "..", "data"),
+);
+const STATE_FILE = path.resolve(DATA_DIR, "state.json");
+
+function defaultFeedMode(): FeedMode {
+  const raw = String(process.env.FEED_MODE ?? "BROKER_API").trim().toUpperCase();
+  return raw === "COMMON_SERVER" ? "COMMON_SERVER" : "BROKER_API";
+}
+
+// In-memory tables (persisted to data/state.json without any broker secrets/passwords)
 let currentSettings: Settings = {
   params: { ...DEFAULTS },
   watch: [...DEFAULT_WATCH],
   custom: [],
 };
 let currentPrefs: WebPreferences = { ...WEB_DEFAULTS };
+let currentFeedConfig: FeedConfig = {
+  mode: defaultFeedMode(),
+  serverUrl: String(process.env.TRADEDESK_SERVER_URL ?? "").trim(),
+};
+let persistTimer: NodeJS.Timeout | null = null;
 
 // key: `${symbol}|${source}|${tf}|${ts}`
 const candleMap = new Map<string, Candle & { symbol: string; source: string; tf: number; day: string }>();
@@ -187,10 +221,110 @@ const papersList: PaperTrade[] = [];
 const timerMap = new Map<string, TimerRow>();
 const leaderRuns: LeaderRun[] = [];
 const leaderEvents: LeaderEvent[] = [];
+let nextLeaderId = 1;
+let nextLeaderEventId = 1;
 const backups: Array<{ filename: string; createdAt: number; payload: string }> = [];
 
+function writeStateFile(): void {
+  try {
+    if (!STATE_FILE.startsWith(DATA_DIR + path.sep)) return;
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+    const tmpFile = path.resolve(DATA_DIR, "state.json.tmp");
+    if (!tmpFile.startsWith(DATA_DIR + path.sep)) return;
+    const payload = JSON.stringify({
+      settings: currentSettings,
+      preferences: currentPrefs,
+      feedConfig: currentFeedConfig,
+      alerts: alertsList.slice(-1000),
+      papers: papersList.slice(-1000),
+      leaderRuns: leaderRuns.slice(-500),
+      leaderEvents: leaderEvents.slice(-500),
+    });
+    fs.writeFileSync(tmpFile, payload, "utf-8");
+    fs.renameSync(tmpFile, STATE_FILE);
+  } catch {
+    // Graceful fallback to in-memory operation on read-only filesystems
+  }
+}
+
+function schedulePersist(): void {
+  if (persistTimer) return;
+  persistTimer = setTimeout(() => {
+    persistTimer = null;
+    writeStateFile();
+  }, 500);
+  persistTimer.unref();
+}
+
 export function init(): void {
-  // No-op for in-memory store; default state is pre-initialized.
+  try {
+    if (!STATE_FILE.startsWith(DATA_DIR + path.sep)) return;
+    if (!fs.existsSync(STATE_FILE)) return;
+    const raw = JSON.parse(fs.readFileSync(STATE_FILE, "utf-8"));
+    if (raw && typeof raw === "object") {
+      if (raw.settings && typeof raw.settings === "object") {
+        currentSettings = {
+          params: { ...DEFAULTS, ...(raw.settings.params ?? {}) },
+          watch: Array.isArray(raw.settings.watch) ? raw.settings.watch : [...DEFAULT_WATCH],
+          custom: Array.isArray(raw.settings.custom) ? raw.settings.custom : [],
+        };
+      }
+      if (raw.preferences && typeof raw.preferences === "object") {
+        currentPrefs = { ...WEB_DEFAULTS, ...raw.preferences };
+      }
+      if (raw.feedConfig && typeof raw.feedConfig === "object") {
+        const mode = raw.feedConfig.mode === "COMMON_SERVER" ? "COMMON_SERVER" : "BROKER_API";
+        const serverUrl =
+          typeof raw.feedConfig.serverUrl === "string"
+            ? raw.feedConfig.serverUrl
+            : currentFeedConfig.serverUrl;
+        currentFeedConfig = {
+          mode: process.env.FEED_MODE ? defaultFeedMode() : mode,
+          serverUrl: process.env.TRADEDESK_SERVER_URL
+            ? String(process.env.TRADEDESK_SERVER_URL).trim()
+            : serverUrl,
+        };
+      }
+      if (Array.isArray(raw.alerts)) {
+        alertsList.splice(0, alertsList.length, ...raw.alerts);
+      }
+      if (Array.isArray(raw.papers)) {
+        papersList.splice(0, papersList.length, ...raw.papers);
+      }
+      if (Array.isArray(raw.leaderRuns)) {
+        leaderRuns.splice(0, leaderRuns.length, ...raw.leaderRuns);
+        nextLeaderId =
+          leaderRuns.reduce((m, r) => Math.max(m, Number(r.id) || 0), 0) + 1;
+      }
+      if (Array.isArray(raw.leaderEvents)) {
+        leaderEvents.splice(0, leaderEvents.length, ...raw.leaderEvents);
+        nextLeaderEventId =
+          leaderEvents.reduce((m, e) => Math.max(m, Number(e.id) || 0), 0) + 1;
+      }
+    }
+  } catch {
+    // Keep clean defaults if state file cannot be read
+  }
+}
+
+export function feedConfig(): FeedConfig {
+  return { ...currentFeedConfig };
+}
+
+export function saveFeedConfig(next: Partial<FeedConfig>): FeedConfig {
+  const mode: FeedMode =
+    next.mode === "COMMON_SERVER"
+      ? "COMMON_SERVER"
+      : next.mode === "BROKER_API"
+        ? "BROKER_API"
+        : currentFeedConfig.mode;
+  const serverUrl =
+    typeof next.serverUrl === "string"
+      ? next.serverUrl.trim()
+      : currentFeedConfig.serverUrl;
+  currentFeedConfig = { mode, serverUrl };
+  schedulePersist();
+  return feedConfig();
 }
 
 export function settings(): Settings {
@@ -207,6 +341,7 @@ export function saveSettings(s: Settings): void {
     watch: [...s.watch],
     custom: s.custom.map((c) => ({ ...c, groups: [...c.groups] })),
   };
+  schedulePersist();
 }
 
 export function webPreferences(): WebPreferences {
@@ -228,6 +363,7 @@ export function saveWebPreferences(patch: unknown): WebPreferences {
     ...currentPrefs,
     ...(patch as Partial<WebPreferences>),
   };
+  schedulePersist();
   return webPreferences();
 }
 
@@ -328,6 +464,13 @@ export function quoteSnapshot(dateStr: string): Record<string, Quote> {
   return out;
 }
 
+export function putExternal(kind: string, record: ExternalRecord): void {
+  const key = `${kind}|${record.date}`;
+  const before = externalMap.get(key);
+  if (kind === "vix" && before?.ts && (record.ts ?? 0) < before.ts) return;
+  externalMap.set(key, { ...(before ?? {}), ...record });
+}
+
 export function external(
   kind: string,
   dateStr: string,
@@ -403,6 +546,56 @@ export function freezeLeaders(n: number): void {
       const end = sessionTime(r.day, 15, 15);
       if (n >= end) r.end_ts = end;
     }
+  }
+}
+
+export function observeLeaders(
+  dateStr: string,
+  ranksMap: Record<string, [string, number]>,
+  n: number,
+  notify = false,
+): void {
+  const m = (() => {
+    const d = new Date(n + 5.5 * 3600 * 1000);
+    return d.getUTCHours() * 60 + d.getUTCMinutes();
+  })();
+  const wd = new Date(n + 5.5 * 3600 * 1000).getUTCDay();
+  if (day(n) !== dateStr || m < 555 || m >= 915 || wd === 0 || wd === 6) return;
+  for (const [kind, [name, pct]] of Object.entries(ranksMap)) {
+    const old = leaderRuns.find(
+      (r) => r.day === dateStr && r.kind === kind && r.end_ts === null,
+    );
+    if (old && n < old.updated_at) continue;
+    if (old && old.leader === name) {
+      old.updated_at = n;
+      old.change_pct = pct;
+      continue;
+    }
+    if (old) {
+      old.end_ts = n;
+      const duration = n - old.start_ts;
+      if (notify && duration >= 60000) {
+        leaderEvents.push({
+          id: nextLeaderEventId++,
+          day: dateStr,
+          kind,
+          old_leader: old.leader,
+          new_leader: name,
+          duration_ms: duration,
+          ts: n,
+        });
+      }
+    }
+    leaderRuns.push({
+      id: nextLeaderId++,
+      day: dateStr,
+      kind,
+      leader: name,
+      start_ts: n,
+      end_ts: null,
+      change_pct: pct,
+      updated_at: n,
+    });
   }
 }
 

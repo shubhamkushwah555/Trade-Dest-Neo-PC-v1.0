@@ -1,8 +1,11 @@
 {
   "name": "trade-desk-neo-pluse",
   "version": "1.2.0",
+  "description": "Trade Desk Neo Plus — Closed-candle intraday scanner, 23-sector NSE heatmap, dual-mode Kotak Broker API & Common Server desktop app.",
+  "author": "Trade Desk Neo Plus",
   "private": true,
   "type": "module",
+  "main": "electron/main.cjs",
   "scripts": {
     "dev": "tsx server.ts",
     "build": "tsc --noEmit",

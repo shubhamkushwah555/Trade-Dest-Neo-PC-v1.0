@@ -52,6 +52,10 @@ export interface SnapshotRow {
   quote_source: string | null;
   open_interest: number | null;
   oi_change_pct: number | null;
+  atm_iv: number | null;
+  iv_chg: number | null;
+  iv_pctile: number | null;
+  pcr: number | null;
 }
 
 export function snapshot(workerStatus: WorkerState, requestedDate?: string | null) {
@@ -189,6 +193,10 @@ export function snapshot(workerStatus: WorkerState, requestedDate?: string | nul
       quote_source: quoteSource,
       open_interest: quote.open_interest ?? null,
       oi_change_pct: quote.oi_change_pct ?? null,
+      atm_iv: null,
+      iv_chg: null,
+      iv_pctile: null,
+      pcr: null,
     });
   }
 
@@ -254,6 +262,12 @@ export function snapshot(workerStatus: WorkerState, requestedDate?: string | nul
     leader_history: history,
     leader_events: events,
     sector_indices: (sectors as store.ExternalRecord).values ?? {},
+    sector_feed_ts: (sectors as store.ExternalRecord).ts ?? null,
+    sector_feed_source:
+      Object.keys((sectors as store.ExternalRecord).values ?? {}).length > 0
+        ? "OFFICIAL NSE"
+        : null,
+    is_market_hours: market,
   };
 }
 
@@ -354,9 +368,18 @@ export function demoSnapshot() {
   items.forEach((item, j) => {
     const rnd = createRng(1000 + j);
     let base = 100 + rnd.random() * 1800;
-    if (item.id === "IDX_INDIAVIX") base = 14.3;
+    const isVix = item.id === "IDX_INDIAVIX";
+    if (isVix) base = 14.3;
     else if (item.index) base = 23000 + rnd.random() * 40000;
-    const trend = (rnd.random() - 0.5) * 0.0013;
+    // Wider trend distribution so all 7 NSE heatmap intensity bands appear in Demo mode
+    const trendBias = (rnd.random() - 0.5) * 0.0018;
+    const shockBucket = rnd.random();
+    const trend =
+      !item.index && shockBucket > 0.86
+        ? trendBias + 0.00055
+        : !item.index && shockBucket < 0.14
+          ? trendBias - 0.00055
+          : trendBias;
     let last = base;
     const cs: Candle[] = [];
     for (let i = 0; i < barCount; i++) {
@@ -405,6 +428,18 @@ export function demoSnapshot() {
         }
       }
     }
+    const chgPct = base > 0 ? ((last / base) - 1) * 100 : 0;
+    const hasFno = !item.index;
+    const atmIv = hasFno
+      ? Number((14 + rnd.random() * 34 + Math.min(8, Math.abs(chgPct) * 1.4)).toFixed(2))
+      : null;
+    const ivChg = hasFno
+      ? Number(((rnd.random() - 0.45) * 14 + (chgPct < -1.5 ? 2.8 : -0.4)).toFixed(2))
+      : null;
+    const ivPctile = hasFno ? Number((8 + rnd.random() * 90).toFixed(1)) : null;
+    const oi = hasFno ? rnd.randint(150000, 12500000) : null;
+    const oiChg = hasFno ? Number(((rnd.random() - 0.42) * 32).toFixed(2)) : null;
+    const pcr = hasFno ? Number((0.42 + rnd.random() * 1.35).toFixed(2)) : null;
     rows.push({
       instrument: item,
       candles: cs,
@@ -416,8 +451,12 @@ export function demoSnapshot() {
       quote_price: null,
       quote_ts: null,
       quote_source: null,
-      open_interest: null,
-      oi_change_pct: null,
+      open_interest: oi,
+      oi_change_pct: oiChg,
+      atm_iv: atmIv,
+      iv_chg: ivChg,
+      iv_pctile: ivPctile,
+      pcr,
     });
   });
 
@@ -485,22 +524,124 @@ export function demoSnapshot() {
   }
   const ranked = ranks(catalog, prices, quotes);
   const leaders: Record<string, store.LeaderRun> = {};
+  const leaderHistory: store.LeaderRun[] = [];
   let idx = 1;
+
+  // Build sorted lists for realistic demo leader history timeline (running live in Demo mode)
+  const stockMoves = rows
+    .filter((r) => !r.instrument.index && r.prev_close && r.analysis.close)
+    .map((r) => ({
+      id: r.instrument.id,
+      sector: r.instrument.sector,
+      pct: ((r.analysis.close! / r.prev_close!) - 1) * 100,
+    }))
+    .sort((a, b) => Math.abs(b.pct) - Math.abs(a.pct));
+
+  const sectorAgg: Record<string, number[]> = {};
+  for (const m of stockMoves) (sectorAgg[m.sector] ??= []).push(m.pct);
+  const sectorMoves = Object.entries(sectorAgg)
+    .map(([sector, arr]) => ({
+      sector,
+      pct: arr.reduce((x, y) => x + y, 0) / arr.length,
+    }))
+    .sort((a, b) => Math.abs(b.pct) - Math.abs(a.pct));
+
+  // Simulated prior leader switches so LeaderHistoryDialog showcases an IST timeline immediately
+  const demoAgo = [52 * 60000, 29 * 60000, 11 * 60000];
+  if (sectorMoves.length >= 3) {
+    const prev2 = sectorMoves[2];
+    const prev1 = sectorMoves[1];
+    leaderHistory.push(
+      {
+        id: idx++,
+        day: dateStr,
+        kind: "sector",
+        leader: prev2.sector,
+        change_pct: prev2.pct * 0.85,
+        start_ts: now - demoAgo[0],
+        end_ts: now - demoAgo[1],
+        updated_at: now - demoAgo[1],
+      },
+      {
+        id: idx++,
+        day: dateStr,
+        kind: "sector",
+        leader: prev1.sector,
+        change_pct: prev1.pct * 0.92,
+        start_ts: now - demoAgo[1],
+        end_ts: now - demoAgo[2],
+        updated_at: now - demoAgo[2],
+      },
+    );
+  }
+  if (stockMoves.length >= 3) {
+    const prev2 = stockMoves[2];
+    const prev1 = stockMoves[1];
+    leaderHistory.push(
+      {
+        id: idx++,
+        day: dateStr,
+        kind: "stock",
+        leader: prev2.id,
+        change_pct: prev2.pct * 0.84,
+        start_ts: now - 47 * 60000,
+        end_ts: now - 23 * 60000,
+        updated_at: now - 23 * 60000,
+      },
+      {
+        id: idx++,
+        day: dateStr,
+        kind: "stock",
+        leader: prev1.id,
+        change_pct: prev1.pct * 0.91,
+        start_ts: now - 23 * 60000,
+        end_ts: now - 7 * 60000,
+        updated_at: now - 7 * 60000,
+      },
+    );
+  }
+
   for (const [kind, [name, pct]] of Object.entries(ranked)) {
-    leaders[kind] = {
+    const startOffset = kind === "sector" ? demoAgo[2] : 7 * 60000;
+    const run: store.LeaderRun = {
       id: idx++,
       day: dateStr,
       kind,
       leader: name,
       change_pct: pct,
-      start_ts: now,
+      start_ts: now - startOffset,
       updated_at: now,
       end_ts: null,
       running: true,
       until: null,
       display_end: now,
     };
+    leaders[kind] = run;
+    leaderHistory.push({ ...run });
   }
+
+  // Also add per-sector #1 stock leader entries for sector drill-down view
+  for (const sMove of sectorMoves) {
+    const topInSector = stockMoves.find((m) => m.sector === sMove.sector);
+    if (!topInSector) continue;
+    const key = `sector:${sMove.sector}`;
+    const run: store.LeaderRun = {
+      id: idx++,
+      day: dateStr,
+      kind: key,
+      leader: topInSector.id,
+      change_pct: topInSector.pct,
+      start_ts: now - 6 * 60000 - ((idx * 37) % 480) * 1000,
+      updated_at: now,
+      end_ts: null,
+      running: true,
+      until: null,
+      display_end: now,
+    };
+    leaders[key] = run;
+  }
+
+  leaderHistory.sort((a, b) => b.start_ts - a.start_ts || b.id - a.id);
 
   return {
     version: 1,
@@ -518,7 +659,11 @@ export function demoSnapshot() {
     preferences: pref,
     demo: true,
     leaders,
-    leader_history: [],
+    leader_history: leaderHistory,
     leader_events: [],
+    sector_indices: {},
+    sector_feed_ts: now,
+    sector_feed_source: "DEMO AVG",
+    is_market_hours: true,
   };
 }

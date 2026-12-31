@@ -1,0 +1,38 @@
+appId: com.tradedesk.neoplus
+productName: Trade Desk Neo Plus
+copyright: Copyright © Trade Desk Neo Plus
+asar: false
+directories:
+  output: release
+files:
+  - electron/**/*
+  - public/**/*
+  - src/**/*
+  - server.ts
+  - package.json
+  - tsconfig.json
+  - "!data/**"
+  - "!release/**"
+  - "!.git/**"
+  - "!.github/**"
+  - "!.aistudio/**"
+  - "!.env"
+win:
+  icon: electron/icon.ico
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Trade Desk Neo Plus
+  artifactName: TradeDesk-Neo-Plus-Setup-${version}.exe
+portable:
+  artifactName: TradeDesk-Neo-Plus-Portable-${version}.exe

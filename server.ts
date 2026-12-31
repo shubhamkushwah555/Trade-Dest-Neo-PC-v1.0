@@ -17,6 +17,22 @@ import {
   vwap,
   type Params,
 } from "./src/engine.ts";
+import { fetchAllIndices, fetchCashFlow } from "./src/external_feed.ts";
+import {
+  clearUpstreamSession,
+  fetchUpstreamSnapshot,
+  getUpstreamStatus,
+  setUpstreamPassword,
+  validateServerUrl,
+} from "./src/feed_source.ts";
+import {
+  disconnectKotak,
+  fetchKotakQuotes,
+  getKotakStatus,
+  isKotakConnected,
+  loginKotak,
+  validateCredentials,
+} from "./src/kotak_broker.ts";
 import * as nativeApi from "./src/native_api.ts";
 import * as store from "./src/store.ts";
 
@@ -75,6 +91,29 @@ function isAuthenticated(req: Request): boolean {
   return SERVER_PASSWORD.length === 0;
 }
 
+function isSameOrigin(req: Request): boolean {
+  const origin = req.headers.origin;
+  if (!origin) return true;
+  try {
+    const originHost = new URL(origin).host.toLowerCase();
+    const fwdHost = String(req.headers["x-forwarded-host"] ?? "").split(",")[0].trim().toLowerCase();
+    const host = String(req.headers.host ?? "").trim().toLowerCase();
+    return originHost === fwdHost || originHost === host;
+  } catch {
+    return false;
+  }
+}
+
+function feedMeta() {
+  const cfg = store.feedConfig();
+  return {
+    mode: cfg.mode,
+    serverUrl: cfg.serverUrl,
+    kotak: getKotakStatus(),
+    upstream: getUpstreamStatus(),
+  };
+}
+
 function setSessionCookie(req: Request, res: Response, value: string, maxAgeSec: number): void {
   const https = isHttps(req);
   const attrs = [
@@ -84,7 +123,10 @@ function setSessionCookie(req: Request, res: Response, value: string, maxAgeSec:
     `Max-Age=${maxAgeSec}`,
     https ? "SameSite=None" : "SameSite=Lax",
   ];
-  if (https) attrs.push("Secure");
+  if (https) {
+    attrs.push("Secure");
+    attrs.push("Partitioned");
+  }
   res.setHeader("Set-Cookie", attrs.join("; "));
 }
 
@@ -244,10 +286,14 @@ app.post("/api/login", (req: Request, res: Response) => {
   res.json({ ok: true });
 });
 
-// Require authentication for remaining /api routes
+// Require authentication and same-origin for mutating /api routes
 app.use("/api", (req: Request, res: Response, next) => {
   if (!isAuthenticated(req)) {
     res.status(401).json({ error: "Sign in to TradeDesk Server" });
+    return;
+  }
+  if (req.method !== "GET" && req.method !== "HEAD" && !isSameOrigin(req)) {
+    res.status(403).json({ error: "Cross-origin request blocked" });
     return;
   }
   next();
@@ -260,15 +306,47 @@ app.post("/api/logout", (req: Request, res: Response) => {
   res.json({ ok: true });
 });
 
-app.get("/api/native/snapshot", (_req: Request, res: Response) => {
-  res.json(nativeApi.snapshot(workerStatus));
+async function buildDualModeSnapshot(selectedDate: string | null) {
+  const cfg = store.feedConfig();
+  if (cfg.mode === "COMMON_SERVER" && cfg.serverUrl) {
+    const upstream = await fetchUpstreamSnapshot(cfg.serverUrl, selectedDate);
+    if (upstream.ok && upstream.snapshot) {
+      workerStatus.mode = "SERVER";
+      workerStatus.status = `Connected to Common Server (${cfg.serverUrl})`;
+      workerStatus.last_cycle = nowMs();
+      return {
+        ...upstream.snapshot,
+        feed_config: feedMeta(),
+      };
+    }
+    workerStatus.mode = "SERVER_OFFLINE";
+    workerStatus.status = upstream.error ?? "Common Server unreachable";
+  } else if (isKotakConnected()) {
+    workerStatus.mode = "KOTAK";
+    const ks = getKotakStatus();
+    workerStatus.status = `Kotak Neo connected (${ks.uccMasked ?? "session"})`;
+  } else {
+    workerStatus.mode = "OFFLINE";
+    workerStatus.status =
+      cfg.mode === "COMMON_SERVER"
+        ? "Common Server URL not configured"
+        : "Offline; connect Kotak Neo API or switch to Server mode";
+  }
+  return {
+    ...nativeApi.snapshot(workerStatus, selectedDate),
+    feed_config: feedMeta(),
+  };
+}
+
+app.get("/api/native/snapshot", async (_req: Request, res: Response) => {
+  res.json(await buildDualModeSnapshot(null));
 });
 
 app.get("/api/web/demo", (_req: Request, res: Response) => {
-  res.json(nativeApi.demoSnapshot());
+  res.json({ ...nativeApi.demoSnapshot(), feed_config: feedMeta() });
 });
 
-app.get("/api/web/snapshot", (req: Request, res: Response) => {
+app.get("/api/web/snapshot", async (req: Request, res: Response) => {
   const selected =
     typeof req.query.date === "string" && req.query.date.length > 0
       ? req.query.date
@@ -277,7 +355,84 @@ app.get("/api/web/snapshot", (req: Request, res: Response) => {
     res.status(400).json({ error: "Invalid date" });
     return;
   }
-  res.json(nativeApi.snapshot(workerStatus, selected));
+  res.json(await buildDualModeSnapshot(selected));
+});
+
+app.get("/api/web/feed-mode", (_req: Request, res: Response) => {
+  res.json(feedMeta());
+});
+
+app.post("/api/web/feed-mode", async (req: Request, res: Response) => {
+  try {
+    const body = req.body;
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      throw new Error("Invalid feed configuration");
+    }
+    const obj = body as Record<string, unknown>;
+    const rawMode = typeof obj.mode === "string" ? obj.mode.trim().toUpperCase() : "";
+    if (rawMode && rawMode !== "BROKER_API" && rawMode !== "COMMON_SERVER") {
+      throw new Error("Mode must be BROKER_API or COMMON_SERVER");
+    }
+    let serverUrl = store.feedConfig().serverUrl;
+    if (typeof obj.serverUrl === "string") {
+      serverUrl = validateServerUrl(obj.serverUrl);
+    }
+    if (typeof obj.serverPassword === "string" && obj.serverPassword.length > 0) {
+      setUpstreamPassword(obj.serverPassword);
+    } else if (obj.clearPassword === true) {
+      setUpstreamPassword("");
+    }
+    const nextMode =
+      rawMode === "COMMON_SERVER" || rawMode === "BROKER_API"
+        ? rawMode
+        : store.feedConfig().mode;
+    store.saveFeedConfig({ mode: nextMode, serverUrl });
+
+    if (nextMode === "COMMON_SERVER") {
+      clearUpstreamSession();
+      if (serverUrl) {
+        const check = await fetchUpstreamSnapshot(serverUrl, null);
+        if (!check.ok) {
+          workerStatus.mode = "SERVER_OFFLINE";
+          workerStatus.status = check.error ?? "Common Server unreachable";
+          res.json({
+            ok: false,
+            message: check.error ?? "Saved Server mode, but upstream server is unreachable right now",
+            feed_config: feedMeta(),
+          });
+          return;
+        }
+        workerStatus.mode = "SERVER";
+        workerStatus.status = `Connected to Common Server (${serverUrl})`;
+        res.json({
+          ok: true,
+          message: "Switched to Common Server live feed",
+          feed_config: feedMeta(),
+        });
+        return;
+      }
+      workerStatus.mode = "SERVER_OFFLINE";
+      workerStatus.status = "Common Server URL not configured";
+      res.json({
+        ok: true,
+        message: "Server mode enabled. Add your server URL when ready.",
+        feed_config: feedMeta(),
+      });
+      return;
+    }
+
+    workerStatus.mode = isKotakConnected() ? "KOTAK" : "OFFLINE";
+    workerStatus.status = isKotakConnected()
+      ? `Kotak Neo connected (${getKotakStatus().uccMasked ?? "session"})`
+      : "Offline; connect Kotak Neo API";
+    res.json({
+      ok: true,
+      message: "Switched to Direct Broker API mode (Kotak Neo)",
+      feed_config: feedMeta(),
+    });
+  } catch (e) {
+    res.status(400).json({ error: (e as Error).message.slice(0, 150) });
+  }
 });
 
 app.get("/api/web/history", (_req: Request, res: Response) => {
@@ -416,17 +571,44 @@ app.post("/api/web/preferences", (req: Request, res: Response) => {
   }
 });
 
-app.post("/api/web/broker", (req: Request, res: Response) => {
-  if (!isLocalRequest(req)) {
+app.post("/api/web/broker", async (req: Request, res: Response) => {
+  if (!isLocalRequest(req) && !isHttps(req)) {
     res.status(403).json({
-      error: "Enter broker credentials on the PC at localhost only.",
+      error: "Broker credentials require HTTPS or localhost.",
     });
     return;
   }
-  res.status(501).json({
-    error:
-      "Live Kotak Neo login is not enabled in the hosted Node.js runtime. Use Try Demo to preview the scanner.",
-  });
+  try {
+    const creds = validateCredentials(req.body);
+    const result = await loginKotak(creds);
+    if (!result.ok) {
+      res.status(502).json({
+        error: result.message,
+        feed_config: feedMeta(),
+      });
+      return;
+    }
+    store.saveFeedConfig({ mode: "BROKER_API" });
+    workerStatus.mode = "KOTAK";
+    workerStatus.status = `Kotak Neo connected (${result.status.uccMasked ?? "session"})`;
+    workerStatus.last_cycle = nowMs();
+    res.json({
+      ok: true,
+      message: result.message,
+      feed_config: feedMeta(),
+    });
+  } catch (e) {
+    res.status(400).json({ error: (e as Error).message.slice(0, 150) });
+  }
+});
+
+app.post("/api/web/broker/disconnect", (_req: Request, res: Response) => {
+  disconnectKotak();
+  if (store.feedConfig().mode === "BROKER_API") {
+    workerStatus.mode = "OFFLINE";
+    workerStatus.status = "Kotak session disconnected";
+  }
+  res.json({ ok: true, feed_config: feedMeta() });
 });
 
 app.post("/api/native/watch", (req: Request, res: Response) => {
@@ -464,6 +646,45 @@ app.post("/api/backup", (_req: Request, res: Response) => {
   res.json({ ok: true, filename: result.filename });
 });
 
+let nsePolling = false;
+async function pollNseFeeds(): Promise<{ ok: boolean; message: string; sectorCount: number }> {
+  if (nsePolling) {
+    return { ok: false, message: "NSE refresh already in progress", sectorCount: 0 };
+  }
+  nsePolling = true;
+  try {
+    const idx = await fetchAllIndices();
+    workerStatus.vix_feed = idx.ok ? "Updated from NSE" : idx.message;
+    if (idx.ok) {
+      const today = day(nowMs());
+      const sec = store.external("sectors", today);
+      if (sec?.values) {
+        const entries = Object.entries(sec.values).sort(
+          (a, b) => Math.abs(b[1].pct) - Math.abs(a[1].pct),
+        );
+        if (entries.length) {
+          store.observeLeaders(
+            today,
+            { sector: [entries[0][0], entries[0][1].pct] },
+            nowMs(),
+            store.webPreferences().leader_overtake,
+          );
+        }
+      }
+    }
+    const cash = await fetchCashFlow();
+    workerStatus.cash_feed = cash.message;
+    return idx;
+  } finally {
+    nsePolling = false;
+  }
+}
+
+app.post("/api/web/refresh-nse", async (_req: Request, res: Response) => {
+  const result = await pollNseFeeds();
+  res.json(result);
+});
+
 app.use("/api", (_req: Request, res: Response) => {
   res.status(404).json({ error: "Not found" });
 });
@@ -472,6 +693,44 @@ app.get("/{*splat}", (_req: Request, res: Response) => {
   res.sendFile(path.join(PUBLIC_DIR, "index.html"));
 });
 
-app.listen(PORT, "0.0.0.0", () => {
-  console.log(`Trade Desk Neo pluse server listening on http://0.0.0.0:${PORT}`);
+let brokerPolling = false;
+async function pollBrokerIfConnected(): Promise<void> {
+  if (brokerPolling || store.feedConfig().mode !== "BROKER_API" || !isKotakConnected()) {
+    return;
+  }
+  brokerPolling = true;
+  try {
+    const s = store.settings();
+    const cat = store.allCatalog(s);
+    const neoSyms = s.watch
+      .slice(0, 25)
+      .map((id) => cat[id])
+      .filter(Boolean)
+      .map((item) => `${item.exchange}|${item.neo}`);
+    const res = await fetchKotakQuotes(neoSyms);
+    if (res.ok) {
+      workerStatus.completed = res.quotes.length;
+      workerStatus.total = neoSyms.length;
+      workerStatus.last_cycle = nowMs();
+    } else if (!isKotakConnected()) {
+      workerStatus.mode = "OFFLINE";
+      workerStatus.status = res.error ?? "Kotak session expired";
+    }
+  } finally {
+    brokerPolling = false;
+  }
+}
+
+const HOST = process.env.HOST?.trim() || "0.0.0.0";
+
+app.listen(PORT, HOST, () => {
+  console.log(`Trade Desk Neo Plus server listening on http://${HOST}:${PORT}`);
+  // Non-blocking initial NSE snapshot attempt; silently falls back if unavailable.
+  void pollNseFeeds().catch(() => undefined);
+  setInterval(() => {
+    void pollNseFeeds().catch(() => undefined);
+  }, 5 * 60 * 1000).unref();
+  setInterval(() => {
+    void pollBrokerIfConnected().catch(() => undefined);
+  }, 60 * 1000).unref();
 });
